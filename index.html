@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>torifo の作品一覧</title>
+<meta name="description" content="個人開発者 torifo が作って公開している作品の一覧。日本地図のパズル、立体の将棋、縦書きのエディタ、方言の辞典、飛行機の旅の手帳などを、ブラウザからそのまま開けます。">
+<!-- Google Search Console の確認用。消すと、torifo.github.io の持ち主の確認が外れる -->
+<meta name="google-site-verification" content="RQzR3wOdZFQ3evMko5t-WOJQJNa2kUjuDbUcerxSr54">
+<link rel="canonical" href="https://torifo.github.io/">
+<meta name="theme-color" content="#faf7f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16191b" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="torifo の作品一覧">
+<meta property="og:description" content="作って公開している作品を、遊ぶ・旅と暮らし・調べる・作るに分けて並べています。">
+<meta property="og:url" content="https://torifo.github.io/">
+<meta property="og:image" content="https://torifo.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%230f6a5f' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 8h9M5 16h13M5 24h7M20 8h7M24 16h3M18 24h9'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light dark; --bg: #faf7f0; --ink: #26221c; --sub: #5f574b; --line: #c9bfac; --accent: #0f6a5f; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #16191b; --ink: #ece7dc; --sub: #b3ab9c; --line: #4a4f50; --accent: #86d3c3; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.75 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  .wrap { max-width: 50rem; margin-inline: auto; padding: clamp(2.5rem, 8vw, 5rem) 1.25rem 3rem; }
+  h1 { margin: 0; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem); line-height: 1.3; letter-spacing: .01em; }
+  .lead { margin: .75rem 0 0; color: var(--sub); }
+  section { margin-top: 3rem; }
+  h2 { margin: 0 0 .25rem; padding-bottom: .5rem; border-bottom: 2px solid var(--ink); font-size: 1.125rem; line-height: 1.5; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  /* 本の目次のように、名前と説明を点線でつなぐ。行のどこを押しても開く */
+  li a { display: grid; grid-template-columns: 17rem 1fr; gap: 0 .75rem; align-items: baseline; min-height: 2.875rem; padding: .5rem .25rem; border-radius: 6px; color: inherit; text-decoration: none; transition: background-color .15s; }
+  .name { display: flex; align-items: baseline; gap: .75rem; color: var(--accent); font-weight: 600; }
+  .name::after { content: ""; flex: 1; border-bottom: 2px dotted var(--line); translate: 0 -.3em; transition: border-color .15s; }
+  .what { color: var(--sub); font-size: .9375rem; }
+  li a:hover, li a:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  li a:hover .name::after, li a:focus-visible .name::after { border-color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--sub); font-size: .9375rem; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  footer a { display: inline-flex; align-items: center; min-height: 2.875rem; color: var(--accent); text-underline-offset: .25em; }
+  footer p { margin: .5rem 0 0; }
+  @media (max-width: 42rem) {
+    li a { grid-template-columns: 1fr; padding-block: .7rem; border-radius: 0; border-bottom: 1px dotted var(--line); }
+    .name::after { content: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+  <h1>torifo の作品一覧</h1>
+  <p class="lead">個人で作って、公開している作品です。名前を押すと、そのまま開きます。</p>
+  <section aria-labelledby="play">
+    <h2 id="play">遊ぶ</h2>
+    <ul>
+      <li><a href="https://shikuty.opus.riumu.net/"><span class="name">シクティ</span><span class="what">日本地図のジグソーパズル。都道府県から、昔の市町村まで。</span></a></li>
+      <li><a href="https://jgeo.opus.riumu.net/"><span class="name">JGeo</span><span class="what">街角の写真を見て、どの都道府県かを当てるゲーム。</span></a></li>
+      <li><a href="https://torifo.github.io/sanju-shogi-game/"><span class="name">三重将棋</span><span class="what">盤が 3 層に重なった、立体の将棋。</span></a></li>
+      <li><a href="https://torifo.github.io/fade-ticae/"><span class="name">ticae</span><span class="what">新しい 3 手だけが残る、引き分けのない三目並べ。</span></a></li>
+      <li><a href="https://torifo.github.io/fudagit-web/"><span class="name">Fudagit</span><span class="what">説明がじわじわ浮かぶ、Git&nbsp;コマンドのかるた。</span></a></li>
+      <li><a href="https://torifo.github.io/aloft-webgpu/"><span class="name">aloft</span><span class="what">富士山やヒマラヤのまわりを、操縦して飛ぶ。パソコン向け。</span></a></li>
+      <li><a href="https://torifo.github.io/starforge-webgpu/"><span class="name">starforge</span><span class="what">星をつかんで投げて、重力の動きを試す。パソコン向け。</span></a></li>
+      <li><a href="https://hanabi-canvas.riumu.net/"><span class="name">花火と心模様</span><span class="what">光と音に心をほどく、静かな花火。</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="life">
+    <h2 id="life">旅と暮らし</h2>
+    <ul>
+      <li><a href="https://flitelet.riumu.net/"><span class="name">フライトレット</span><span class="what">飛行機の旅の準備と記録を、1 冊に。通信のない機内でも。</span></a></li>
+      <li><a href="https://wanderpath-journey.megu.riumu.net/"><span class="name">旅の軌跡</span><span class="what">行きながら時刻と費用を残し、帰ってからまとめる旅の記録。</span></a></li>
+      <li><a href="https://app.reachtrail.riumu.net/"><span class="name">ReachTrail</span><span class="what">いつもの場所からランチの店までの、距離と階数を記録。</span></a></li>
+      <li><a href="https://download.reachtrail.riumu.net/"><span class="name">ReachTrail の Mac 版</span><span class="what">同じ記録を、Mac のアプリで。</span></a></li>
+      <li><a href="https://app.frelocator.riumu.net/"><span class="name">FRELOCATOR</span><span class="what">空いた時間の計画も、1&nbsp;週間の振り返りも、1&nbsp;か所で。</span></a></li>
+      <li><a href="https://torifo.github.io/room-design/"><span class="name">部屋レイアウト</span><span class="what">部屋の大きさを入れて、家具を実寸の比率で並べる。</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="learn">
+    <h2 id="learn">調べる・学ぶ</h2>
+    <ul>
+      <li><a href="https://dialect-pouch.riumu.net/"><span class="name">方言ポーチ</span><span class="what">日本各地の方言を、出典つきで調べて眺める。</span></a></li>
+      <li><a href="https://http-anatomy.riumu.net/"><span class="name">HTMX解剖室</span><span class="what">ボタンを押すと飛ぶ通信の中身を、開いて確かめる。</span></a></li>
+      <li><a href="https://torifo.github.io/anchor-ports/"><span class="name">Anchor Ports</span><span class="what">ネットワークのポート番号を、航海図に見立てて読む。</span></a></li>
+      <li><a href="https://torifo.github.io/prism-flags/"><span class="name">PRISMFLAGS</span><span class="what">同じフラグが、ツールごとにどう変わるかの事典。</span></a></li>
+      <li><a href="https://design-showroom.riumu.net/"><span class="name">design showroom</span><span class="what">架空の店のウェブサイトを、作風ごとに並べた陳列室。</span></a></li>
+      <li><a href="https://torifo.github.io/tailwind-jp-blueprint/"><span class="name">Tailwind の見本帳</span><span class="what">色・文字・影・動きをそろえる、最小限の決まり。</span></a></li>
+      <li><a href="https://torifo.github.io/webgl-design/webgl.htm"><span class="name">WebGL と CSS の比較</span><span class="what">水面の波紋を、4 つの作り方で見比べる。</span></a></li>
+      <li><a href="https://torifo.github.io/design-telopia/"><span class="name">telopia</span><span class="what">映像のようなテロップを、CSS と JavaScript で再現。</span></a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="make">
+    <h2 id="make">書く・作る</h2>
+    <ul>
+      <li><a href="https://torifo.github.io/noveditor/"><span class="name">ノヴェディタ</span><span class="what">小説を書くためのエディタ。オフラインでも書けます。</span></a></li>
+      <li><a href="https://torifonium.github.io/tatemd/"><span class="name">TATEmd</span><span class="what">Markdown で書いた文が、その場で縦書きに。</span></a></li>
+      <li><a href="https://torifo.github.io/ambiguous-3d-studio/"><span class="name">Ambiguous 3D Studio</span><span class="what">正面は星、横はハート。向きで形が変わる立体を作る。</span></a></li>
+      <li><a href="https://torifo.github.io/design-particle-glyph/"><span class="name">particle-glyph</span><span class="what">好きな文字を、光の粒で組み上げるロゴ。</span></a></li>
+      <li><a href="https://bookmarklet-kit.riumu.net/"><span class="name">ブックマークレット集</span><span class="what">見ているページで動く、ブックマークのギャラリー。</span></a></li>
+      <li><a href="https://torifo.github.io/portion-flow/"><span class="name">Portion-Flow</span><span class="what">比率を入れて、合計を分ける。ただそれだけの、道具。</span></a></li>
+      <li><a href="https://torifo.github.io/vertcut-cli/"><span class="name">vertcut</span><span class="what">GPS の記録から、のぼりの量と傾きを読む。画面は英語。</span></a></li>
+      <li><a href="https://torifo.github.io/skills/"><span class="name">Claude Code のスキル一覧</span><span class="what">Claude Code に足して使う、自作のスキル。</span></a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <nav aria-label="ほかの場所">
+    <a href="https://portorifo.riumu.net/">ポートフォリオ</a>
+    <a href="https://github.com/torifo">GitHub</a>
+  </nav>
+  <p>© 2026 torifo</p>
+</footer>
+</div>
+</body>
+</html>
