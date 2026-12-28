@@ -20,10 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='28' height='22' rx='7' fill='%231f7a5c'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='%23bfe3f5'/%3E%3Cpath d='M6 21l7-7 5 5 3-3 5 5v2H6z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
-  :root { color-scheme: light dark; --bg: #f3efe6; --ink: #23211d; --sub: #5a5449; --line: #d6cebd; --wall: #e4dccb; --edge: #c4b9a3; }
+  :root { color-scheme: light dark; --bg: #f3efe6; --ink: #23211d; --sub: #5a5449; --line: #d6cebd; --wall: #cbc4b5; --edge: #a79e8c; }
   .play { --c: #c4392b; --s: #c4392b; } .life { --c: #1f7a5c; --s: #1f7a5c; } .learn { --c: #1d6aa8; --s: #1d6aa8; } .make { --c: #96590f; --s: #96590f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #14161b; --ink: #ece8df; --sub: #b4ad9f; --line: #363a43; --wall: #2b2f37; --edge: #454b56; }
+    :root { --bg: #14161b; --ink: #ece8df; --sub: #b4ad9f; --line: #363a43; --wall: #39404b; --edge: #525b69; }
     .play { --c: #ff8b7b; } .life { --c: #6fd0a8; } .learn { --c: #7fbcf2; } .make { --c: #e9b35e; }
   }
   * { box-sizing: border-box; }
@@ -35,13 +35,27 @@
   h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem); line-height: 1.35; }
   .lead { margin: .35rem 0 1rem; color: var(--sub); }
 
-  /* 車窓 */
-  .window { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border: clamp(7px, 1.4vw, 13px) solid var(--wall); border-radius: clamp(20px, 3.4vw, 34px); box-shadow: 0 0 0 1px var(--edge), 0 10px 26px rgb(30 24 10 / .14); background: #86bfe6; touch-action: pan-y; }
-  .window::after { content: ""; position: absolute; inset: 0; border-radius: clamp(13px, 2.2vw, 22px); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .28), inset 0 5px 14px rgb(0 0 0 / .26); background: linear-gradient(112deg, transparent 58%, rgb(255 255 255 / .075) 58.2% 66%, transparent 66.2% 69%, rgb(255 255 255 / .05) 69.2% 71.5%, transparent 71.7%); pointer-events: none; }
-  #view { display: block; width: 100%; height: 100%; --s1: #86bfe6; --s2: #fde0c0; --far: #a7c0cf; --mid: #8db397; --tree: #6b9a78; --gnd: #a9c884; --gnd2: #8bb069; --snow: #fdfbf8; }
+  /* 車窓。絵は 1 駅 1 枚の版画。駅と駅のあいだは、トンネルでつなぐ */
+  .window { position: relative; aspect-ratio: 16 / 10.3; overflow: hidden; border: clamp(6px, 1vw, 10px) solid var(--wall); border-bottom-width: clamp(10px, 1.6vw, 16px); border-radius: clamp(14px, 1.9vw, 22px); box-shadow: 0 0 0 1px var(--edge), 0 8px 22px rgb(30 24 10 / .16); background: #182038; touch-action: pan-y; }
+  .window::after { content: ""; position: absolute; inset: 0; border-radius: clamp(7px, .9vw, 12px); box-shadow: inset 0 0 0 2px rgb(18 22 34 / .7), inset 0 7px 9px -5px rgb(10 12 24 / .5); pointer-events: none; }
+  .track, .scene { position: absolute; inset: 0; }
+  .scene { width: 100%; }
+  .scene img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+  .tunnel { position: absolute; inset-block: 0; width: 220%; background: linear-gradient(90deg, #5a6484 0 .9%, #2a3452 .9% 1.4%, transparent 1.4% 98.6%, #2a3452 98.6% 99.1%, #5a6484 99.1%), radial-gradient(closest-side, #ffe2a6, #ffce7a 45%, transparent) 0 27% / 20% 3.2% repeat-x, linear-gradient(#0f1528 0 8%, #1b2542 8% 9.5%, #141c34 9.5% 24%, #1d2847 38%, #141c34 60% 82%, #0c1122 82%); }
+  /* 停車中は、絵に描いてある灯りが、しずかに 3 回だけ明るくなる */
+  .glow { position: absolute; left: var(--x); top: var(--y); width: var(--d, 12%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; --l: #ffab4a; background: radial-gradient(closest-side, var(--l), color-mix(in srgb, var(--l) 46%, transparent) 26%, color-mix(in srgb, var(--l) 14%, transparent) 58%, transparent); mix-blend-mode: screen; opacity: 0; pointer-events: none; }
+  [data-at="flitelet"] { --x: 87.2%; --y: 64.4%; --d: 3.4%; }
+  [data-at="anchor"] { --x: 9.6%; --y: 30.6%; }
+  [data-at="tate"] { --x: 74.4%; --y: 58.2%; }
+  [data-at="shikuty"] { --x: 90.4%; --y: 60.4%; --d: 20%; }
+  [data-at="shogi"] { --x: 6.4%; --y: 45%; --d: 18%; }
+  [data-at="force"] { --x: 50%; --y: 35.6%; --d: 26%; }
+  [data-at="hanabi"] { --x: 50%; --y: 26%; --d: 56%; }
+  [data-at="flitelet"] .glow { --l: #ff4a2c; } [data-at="hanabi"] .glow { --l: #f0672a; }
+  [data-at="room"] .glow, [data-at="dialect"] .glow, [data-at="solid"] .glow { display: none; }
   /* 駅名標。夜の駅で光っている看板なので、暗い画面でも明るいまま */
   .sign { container-type: inline-size; margin-top: .75rem; border-radius: 12px; background: #fbfaf5; color: #23211d; box-shadow: 0 0 0 1px var(--edge), 0 6px 18px rgb(30 24 10 / .12); overflow: hidden; }
-  .head { display: flex; align-items: center; gap: .9rem; min-height: 2.875rem; padding: .25rem .4rem 0 1rem; font-size: .875rem; font-weight: 600; color: #5a5449; }
+  .head { display: flex; align-items: center; gap: .9rem; min-height: 2.875rem; padding: .25rem .35rem 0 1rem; font-size: .875rem; font-weight: 600; color: #5a5449; }
   .head b { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; color: var(--s); }
   .head b::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: var(--s); }
   .auto { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.875rem; margin-left: auto; padding: 0 .7rem; border: 0; border-radius: 8px; background: none; color: #23211d; font-family: inherit; font-size: .875rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
@@ -53,13 +67,14 @@
   /* 長い駅名は、1 行に収まる大きさまで縮める（--n は文字数） */
   .board .eki { font-size: min(clamp(1.625rem, 1.1rem + 2.2vw, 2.375rem), calc((100cqw - 2rem) / var(--n) * 1.4)); font-weight: 700; line-height: 3.1rem; height: 3.1rem; letter-spacing: .02em; white-space: nowrap; }
   .board .msg { min-height: 1.7em; color: #4b463c; font-size: .9375rem; }
-  .band { position: relative; display: flex; justify-content: space-between; min-height: 2.875rem; background: var(--s); transition: background-color .4s; }
-  .band::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; background: #fbfaf5; }
-  .band button { display: flex; align-items: center; gap: .5rem; max-width: 45%; min-height: 2.875rem; padding: .3rem .8rem; border: 0; border-radius: 8px; background: none; color: #fff; font: inherit; font-size: .875rem; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color .15s; }
-  .band button svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: translate .2s; }
-  .band button:active { background: rgb(0 0 0 / .18); } .band :focus-visible { outline-color: #fff; outline-offset: -5px; }
+  .band { position: relative; display: flex; justify-content: space-between; padding: .9rem .35rem 0; }
+  .band::before { content: ""; position: absolute; inset: 0 0 auto; height: .625rem; background: var(--s); transition: background-color .4s; }
+  .band::after { content: ""; position: absolute; left: 50%; top: -.3125rem; width: 1.25rem; height: 1.25rem; margin-left: -.625rem; border: 4px solid var(--s); border-radius: 4px; background: #fbfaf5; transition: border-color .4s; }
+  .band button { display: flex; align-items: center; gap: .5rem; max-width: 52%; min-height: 2.875rem; padding: .3rem .65rem; border: 0; border-radius: 8px; background: none; color: #23211d; font: inherit; font-size: .875rem; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color .15s; }
+  .band button svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--s); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: translate .2s; }
+  .band button:active { background: #ebe7db; }
   #next { margin-left: auto; justify-content: flex-end; text-align: right; }
-  .exit { margin: 0; padding: .7rem; text-align: center; }
+  .exit { margin: 0; padding: .3rem .8rem .8rem; text-align: center; }
   .open { display: inline-flex; align-items: center; justify-content: center; min-width: min(100%, 18rem); min-height: 2.875rem; padding: 0 1.4rem; border-radius: 8px; background: var(--s); color: #fff; font-weight: 600; text-decoration: none; transition: background-color .4s, scale .15s; }
   .open:active { scale: .98; }
 
@@ -68,22 +83,22 @@
   .lines a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.875rem; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); color: inherit; font-size: .875rem; font-weight: 600; text-decoration: none; transition: background-color .15s; }
   .lines a::before { content: ""; width: .95rem; height: .4rem; border-radius: 99px; background: var(--c); }
   .legend { margin: .6rem 0 0; color: var(--sub); font-size: .875rem; }
-  .legend i { display: inline-block; width: 18px; height: 18px; margin: 0 .1rem; border: 4px solid var(--sub); border-radius: 50%; background: radial-gradient(var(--sub) 42%, var(--bg) 50%); vertical-align: -.25em; }
+  .legend i { display: inline-block; width: 18px; height: 18px; margin: 0 .1rem; border: 3px solid var(--sub); border-radius: 50%; background: radial-gradient(var(--sub) 38%, var(--bg) 46%); vertical-align: -.25em; }
   section { margin-top: 1.5rem; scroll-margin-top: .5rem; }
   h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; font-size: 1.125rem; line-height: 1.5; }
   h2::before { content: ""; width: 1.75rem; height: .5rem; border-radius: 99px; background: var(--c); }
   ul { list-style: none; margin: 0; padding: 0; }
   li { position: relative; }
-  li::before { content: ""; position: absolute; left: 11px; top: 0; bottom: 0; width: 6px; background: var(--c); }
-  li:first-child::before { top: 1.45rem; border-radius: 3px 3px 0 0; } li:last-child::before { bottom: calc(100% - 1.45rem); }
+  li::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  li:first-child::before { top: 1.45rem; border-radius: 2px 2px 0 0; } li:last-child::before { bottom: calc(100% - 1.45rem); }
   li a { position: relative; display: block; min-height: 2.875rem; padding: .5rem .6rem .5rem 2.6rem; border-radius: 10px; color: inherit; text-decoration: none; transition: background-color .15s; }
-  li a::before { content: ""; position: absolute; left: 5px; top: .85rem; width: 18px; height: 18px; border: 4px solid var(--c); border-radius: 50%; background: var(--bg); transition: background-color .15s, scale .2s; }
-  li[data-pic] a::before { background: radial-gradient(var(--c) 42%, var(--bg) 50%); }
+  li a::before { content: ""; position: absolute; left: 7px; top: calc(.85rem + 2px); width: 14px; height: 14px; border: 3px solid var(--c); border-radius: 50%; background: var(--bg); transition: background-color .15s, scale .2s; }
+  li[data-pic] a::before { left: 5px; top: .85rem; width: 18px; height: 18px; background: radial-gradient(var(--c) 38%, var(--bg) 46%); }
   .here a { background: color-mix(in srgb, var(--c) 13%, transparent); } li.here a::before { background: var(--c); scale: 1.2; }
   li a:active, li a:focus-visible { background: color-mix(in srgb, var(--c) 11%, transparent); }
   li a:active::before, li a:focus-visible::before { background: var(--c); scale: 1.2; }
   @media (hover: hover) {
-    .auto:hover { background: #ebe7db; } .band button:hover { background: rgb(0 0 0 / .18); } .lines a:hover { background: color-mix(in srgb, var(--c) 11%, transparent); } .open:hover { scale: 1.03; }
+    .auto:hover, .band button:hover { background: #ebe7db; } .lines a:hover { background: color-mix(in srgb, var(--c) 11%, transparent); } .open:hover { scale: 1.03; }
     #prev:hover svg { translate: -3px 0; } #next:hover svg { translate: 3px 0; }
     li a:hover { background: color-mix(in srgb, var(--c) 11%, transparent); } li a:hover::before { background: var(--c); scale: 1.2; }
   }
@@ -103,68 +118,16 @@
   /* 幅 320px では、読点までが 1 行に入らず「、」が行の頭に来るため、ふつうの折り返しに戻す */
   @media (max-width: 21rem) { .what { word-break: normal; } }
   @media (max-width: 34rem) {
+    .wrap { padding-top: 1rem; } .lead { margin-bottom: .8rem; } .board { padding-bottom: .5rem; } .exit { padding-top: .15rem; }
     .board .msg { min-height: 3.4em; }
     .open { min-width: 100%; } .lines { grid-template-columns: 1fr 1fr; }
   }
 
-  /* 景色の動き。駅に着いた絵だけが動く。止めたときの姿は、どの絵も「出来上がった形」にしてある */
-  .burst path { fill: none; stroke-width: 4.5; stroke-linecap: round; }
-  .fly, .snap, .say, .noren, .star, .heart, .open-b { transform-box: fill-box; transform-origin: center; }
-  .fly { transform: translate(60px, -170px) rotate(-14deg); }
-  .slide { transform: translate(66px, 0); }
-  .spark, .side { opacity: 0; }
-  .say { transform-origin: 50% 100%; }
-  .noren { transform-origin: 50% 0; }
-  .ship { transform: translate(262px, 0); }
-  .paper { transform: translate(15px, -138px) scale(.76, 1.9); }
-  .yoko { opacity: 0; }
-  .heart { transform: scaleX(0); }
-  .climb { transform: translate(0, -88px); }
-  .orb { transform: translate(calc(var(--x) * -.71), calc(var(--y) * .71)); }
-  .rise { opacity: 0; }
   @media (prefers-reduced-motion: no-preference) {
-    .on .fly { animation: fly 7s cubic-bezier(.5, 0, .7, .6) infinite; }
-    .on .blink { animation: blink 1.6s steps(2, jump-none) infinite; }
-    .on .slide { animation: slide 6s cubic-bezier(.5, 0, .2, 1) infinite; }
-    .on .snap { animation: snap 5.5s cubic-bezier(.4, 0, .2, 1) infinite; }
-    .on .spark { animation: spark 5.5s infinite; } .on .side { animation: side 5.5s infinite; }
-    .on .wave { animation: wave 3.6s ease-in-out infinite alternate; }
-    .on .say { animation: say 7s cubic-bezier(.3, 1.4, .5, 1) infinite both; } .on .s2 { animation-delay: .5s; } .on .s3 { animation-delay: 1s; }
-    .on .noren { animation: noren 3s ease-in-out infinite alternate; }
-    .on .lamp { animation: lamp 3s ease-in-out infinite; }
-    .on .ship { animation: ship 9s cubic-bezier(.2, .5, .3, 1) infinite; }
-    .on .paper { animation: paper 7s cubic-bezier(.6, 0, .2, 1) infinite; } .on .yoko { animation: yoko 7s infinite; } .on .tate { animation: tate 7s infinite; }
-    .on .star { animation: star 7s ease-in-out infinite; } .on .heart { animation: heart 7s ease-in-out infinite; } .on .see1 { animation: see1 7s infinite; } .on .see2 { animation: see2 7s infinite; }
-    .on .lantern { animation: lamp2 2.8s ease-in-out infinite alternate; }
-    .on .climb { animation: climb 7s cubic-bezier(.5, 0, .2, 1) infinite; }
-    .on .orb { animation: orb var(--t) linear infinite; }
-    .on .throw { animation: throw 1.4s linear infinite; }
-    .on .open-b { animation: bloom 5s cubic-bezier(.1, .7, .3, 1) infinite both; } .on .b2 .open-b { animation-delay: 1.3s; } .on .b3 .open-b { animation-delay: 2.4s; }
-    .on .glow2 { animation: lamp2 1.7s ease-in-out infinite alternate; }
+    .on .glow { animation: glow 3.2s ease-in-out 3; }
+    .on[data-at="flitelet"] .glow { animation: glow 1.4s ease-in-out 6; }
   }
-  @keyframes fly { 0% { transform: translate(-330px, -20px); } 34% { transform: translate(-60px, -20px); } 46% { transform: translate(40px, -44px) rotate(-11deg); } 100% { transform: translate(560px, -330px) rotate(-17deg); } }
-  @keyframes blink { 50% { opacity: .15; } }
-  @keyframes slide { 0%, 18% { transform: none; } 42%, 88% { transform: translate(66px, 0); } 100% { transform: none; } }
-  @keyframes snap { 0%, 28% { transform: translate(6px, -92px) rotate(5deg); } 42%, 90% { transform: none; } 100% { transform: translate(6px, -92px) rotate(5deg); } }
-  @keyframes side { 0%, 35% { opacity: 1; } 42%, 90% { opacity: 0; } 95%, 100% { opacity: 1; } }
-  @keyframes spark { 0%, 39% { opacity: 0; } 43%, 50% { opacity: 1; } 58%, 100% { opacity: 0; } }
-  @keyframes wave { to { transform: translate(16px, 0); } }
-  @keyframes say { 0% { transform: scale(0); } 9%, 84% { transform: none; } 90%, 100% { transform: scale(0); } }
-  @keyframes noren { from { transform: skewX(-5deg); } to { transform: skewX(5deg); } }
-  @keyframes lamp { 50% { opacity: .25; } }
-  @keyframes lamp2 { to { opacity: .62; } }
-  @keyframes ship { 0% { transform: translate(620px, 0); } 42%, 92% { transform: translate(262px, 0); } 100% { transform: translate(620px, 0); } }
-  @keyframes paper { 0%, 30% { transform: translate(15px, -138px) scale(2.06, .74); } 44%, 90% { transform: translate(15px, -138px) scale(.76, 1.9); } 100% { transform: translate(15px, -138px) scale(2.06, .74); } }
-  @keyframes yoko { 0%, 29% { opacity: 1; } 34%, 96% { opacity: 0; } 100% { opacity: 1; } }
-  @keyframes tate { 0%, 40% { opacity: 0; } 47%, 89% { opacity: 1; } 93%, 100% { opacity: 0; } }
-  @keyframes star { 0%, 40% { transform: none; } 45%, 90% { transform: scaleX(0); } 95%, 100% { transform: none; } }
-  @keyframes heart { 0%, 45% { transform: scaleX(0); } 50%, 85% { transform: none; } 90%, 100% { transform: scaleX(0); } }
-  @keyframes see1 { 0%, 40% { opacity: 1; } 48%, 88% { opacity: .3; } 96%, 100% { opacity: 1; } }
-  @keyframes see2 { 0%, 42% { opacity: .3; } 50%, 86% { opacity: 1; } 94%, 100% { opacity: .3; } }
-  @keyframes climb { 0%, 12% { transform: none; } 26%, 44% { transform: translate(0, -88px); } 58%, 86% { transform: translate(0, -176px); } 100% { transform: none; } }
-  @keyframes orb { 0%, 100% { transform: translate(calc(var(--x) * 1), calc(var(--y) * 0)); } 4.16667% { transform: translate(calc(var(--x) * 0.97), calc(var(--y) * 0.26)); } 8.33333% { transform: translate(calc(var(--x) * 0.87), calc(var(--y) * 0.5)); } 12.5% { transform: translate(calc(var(--x) * 0.71), calc(var(--y) * 0.71)); } 16.6667% { transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.87)); } 20.8333% { transform: translate(calc(var(--x) * 0.26), calc(var(--y) * 0.97)); } 25% { transform: translate(calc(var(--x) * 0), calc(var(--y) * 1)); } 29.1667% { transform: translate(calc(var(--x) * -0.26), calc(var(--y) * 0.97)); } 33.3333% { transform: translate(calc(var(--x) * -0.5), calc(var(--y) * 0.87)); } 37.5% { transform: translate(calc(var(--x) * -0.71), calc(var(--y) * 0.71)); } 41.6667% { transform: translate(calc(var(--x) * -0.87), calc(var(--y) * 0.5)); } 45.8333% { transform: translate(calc(var(--x) * -0.97), calc(var(--y) * 0.26)); } 50% { transform: translate(calc(var(--x) * -1), calc(var(--y) * 0)); } 54.1667% { transform: translate(calc(var(--x) * -0.97), calc(var(--y) * -0.26)); } 58.3333% { transform: translate(calc(var(--x) * -0.87), calc(var(--y) * -0.5)); } 62.5% { transform: translate(calc(var(--x) * -0.71), calc(var(--y) * -0.71)); } 66.6667% { transform: translate(calc(var(--x) * -0.5), calc(var(--y) * -0.87)); } 70.8333% { transform: translate(calc(var(--x) * -0.26), calc(var(--y) * -0.97)); } 75% { transform: translate(calc(var(--x) * 0), calc(var(--y) * -1)); } 79.1667% { transform: translate(calc(var(--x) * 0.26), calc(var(--y) * -0.97)); } 83.3333% { transform: translate(calc(var(--x) * 0.5), calc(var(--y) * -0.87)); } 87.5% { transform: translate(calc(var(--x) * 0.71), calc(var(--y) * -0.71)); } 91.6667% { transform: translate(calc(var(--x) * 0.87), calc(var(--y) * -0.5)); } 95.8333% { transform: translate(calc(var(--x) * 0.97), calc(var(--y) * -0.26)); } }
-  @keyframes throw { to { stroke-dashoffset: -28; } }
-  @keyframes bloom { 0% { transform: scale(.04); opacity: 0; } 6% { opacity: 1; } 46% { transform: none; opacity: 1; } 78%, 100% { transform: scale(1.12); opacity: 0; } }
+  @keyframes glow { 50% { opacity: .8; } }
 </style>
 </head>
 <body>
@@ -175,109 +138,11 @@
   <h1>torifo の作品一覧</h1>
   <p class="lead">旅に出ても映画を見ても、アプリアイディアを1つ見つけて<wbr>帰ってくる人です。</p>
   <div class="window">
-<svg id="view" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s1)"/><stop offset=".8" stop-color="var(--s2)"/></linearGradient>
-<radialGradient id="halo"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#f3b63f"/><stop offset="1" stop-color="#c47a1c"/></linearGradient>
-<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient>
-<pattern id="far" width="1600" height="500" patternUnits="userSpaceOnUse"><path d="M0 330L90 296L170 318L262 270L340 312L420 290C520 268 596 206 640 176L664 170L690 177C740 214 806 270 900 296L990 322L1100 284L1180 312L1290 262L1392 316L1500 292L1600 330V500H0Z" fill="var(--far)"/><path d="M640 176L664 170L690 177L716 199L700 212L684 200L668 216L652 201L634 212L618 194Z" fill="var(--snow)"/></pattern>
-<pattern id="mid" width="1400" height="500" patternUnits="userSpaceOnUse"><path d="M0 372Q110 318 230 350T470 338T720 356T960 330T1190 352T1400 372V500H0Z" fill="var(--mid)"/><g fill="var(--tree)"><circle cx="70" cy="360" r="20"/><circle cx="98" cy="352" r="26"/><circle cx="128" cy="362" r="18"/><circle cx="540" cy="350" r="22"/><circle cx="568" cy="342" r="27"/><circle cx="1010" cy="342" r="24"/><circle cx="1040" cy="350" r="19"/><circle cx="1262" cy="366" r="21"/><path d="M300 366l14-44 14 44zM324 368l12-36 12 36zM840 354l15-48 15 48zM868 356l12-36 12 36z"/></g></pattern>
-<pattern id="ground" width="350" height="500" patternUnits="userSpaceOnUse"><path d="M0 398H350V500H0Z" fill="var(--gnd)"/><path d="M0 412H350M0 432H350" stroke="var(--gnd2)" stroke-width="3" opacity=".6"/><path d="M40 404l3-9 3 9M190 405l3-10 3 10M282 403l3-8 3 8" stroke="var(--gnd2)" stroke-width="2.5" fill="none"/></pattern>
-<pattern id="fore" width="1400" height="500" patternUnits="userSpaceOnUse"><path d="M0 474Q175 458 350 474T700 474T1050 474T1400 474V500H0Z" fill="var(--tree)"/><g fill="#2b2f36" opacity=".8"><path d="M1096 0h15v480h-15z"/><path d="M1040 46h128v7h-128z"/></g><path d="M0 48Q550 78 1103 44Q1250 40 1400 48" stroke="#2b2f36" stroke-width="3" fill="none" opacity=".45"/></pattern>
-</defs>
-<g id="sway">
-<rect width="800" height="500" fill="url(#sky)"/>
-<g id="stars" fill="#fff" style="opacity:0"><circle cx="80" cy="60" r="1.8"/><circle cx="150" cy="130" r="1.3"/><circle cx="215" cy="44" r="1.6"/><circle cx="290" cy="98" r="1.2"/><circle cx="352" cy="36" r="1.9"/><circle cx="430" cy="120" r="1.3"/><circle cx="505" cy="58" r="1.5"/><circle cx="566" cy="142" r="1.2"/><circle cx="610" cy="34" r="1.8"/><circle cx="742" cy="66" r="1.5"/><circle cx="770" cy="150" r="1.3"/><circle cx="40" cy="190" r="1.4"/><circle cx="700" cy="196" r="1.2"/></g>
-<g id="sun" transform="translate(150 232)"><circle r="92" fill="url(#halo)"/><circle r="30" fill="#fff6dc"/></g>
-<g id="moon" style="opacity:0"><circle r="70" fill="url(#halo)" opacity=".5"/><circle r="23" fill="#fdf6df"/><circle cx="-7" cy="-5" r="4" fill="#e9dfc0"/><circle cx="7" cy="6" r="3" fill="#e9dfc0"/></g>
-<g id="clouds" fill="#fff"><path d="M232 84q4-22 28-20q12-20 36-10q24-6 30 14q22 0 20 16z"/><path d="M640 62q4-18 24-17q12-18 34-8q22-4 26 12q18 0 18 13z"/></g>
-<rect class="far" x="-1600" width="4000" height="500" fill="url(#far)"/>
-<rect class="mid" x="-1400" width="3600" height="500" fill="url(#mid)"/>
-<rect class="ground" x="-350" width="1500" height="500" fill="url(#ground)"/>
-<g id="route">
-
-<g class="pic" id="p-flitelet" data-time="0" transform="translate(400 400)"><path d="M-640-4H640L700 34H-700Z" fill="#b3babd"/><path d="M-630 16H630" stroke="#fff" stroke-width="4" stroke-dasharray="34 26"/>
-<path d="M-340-4V-58Q-215-112-84-58V-4Z" fill="#f5f7f8"/><path d="M-352-54Q-215-126-72-54L-78-46Q-215-108-346-46Z" fill="#cbd6dc"/><path d="M-324-40H-100V-16H-324Z" fill="#8dbdd6"/><path d="M-292-40V-16M-260-40V-16M-228-40V-16M-196-40V-16M-164-40V-16M-132-40V-16" stroke="#f5f7f8" stroke-width="5"/>
-<path d="M196-4L202-150H232L238-4Z" fill="#e8ecef"/><path d="M178-150H256L268-188H166Z" fill="#4f7f9a"/><path d="M200-150L194-188M234-150L240-188" stroke="#e8ecef" stroke-width="4"/><rect x="160" y="-200" width="114" height="13" rx="4" fill="#e8ecef"/><path d="M217-200V-232" stroke="#95a3ab" stroke-width="4"/><circle class="blink" cx="217" cy="-235" r="5" fill="#ff5a4a"/>
-<g class="fly"><path d="M-66-6L-90-52H-66L-38-14Z" fill="#1f7a5c"/><path d="M-78 5Q-76-11-54-13H50Q72-11 84 3Q72 16 50 16H-50Q-70 14-78 5Z" fill="#fff"/><path d="M-77 7Q60 9 83 4Q72 16 50 16H-50Q-68 15-77 7Z" fill="#dbe3e8"/><path d="M-62 2L-94-8H-80L-48 3Z" fill="#c3cfd6"/><path d="M-46-4H46" stroke="#5d93b0" stroke-width="5" stroke-dasharray="5 7"/><path d="M58-8L74-1H57Z" fill="#33586b"/><path d="M6 7L-42 42H-20L40 9Z" fill="#aebdc6"/><rect x="-14" y="20" width="24" height="10" rx="5" fill="#8fa1ab"/></g></g>
-
-<g class="pic" id="p-room" data-time="0.9" transform="translate(400 400)" style="display:none"><path d="M-300 0q-4-60 26-60t26 60z" fill="#6e9b63"/><path d="M-276 0v-34" stroke="#5b4636" stroke-width="7"/><path d="M-196-190L0-270L196-190Z" fill="#b3614a"/><path d="M-196-190L0-270L196-190H176L0-256L-176-190Z" fill="#8f4838"/><rect x="-170" y="-190" width="340" height="190" fill="#8a6a4f"/><rect x="-160" y="-182" width="320" height="80" fill="#fbf2df"/><rect x="-160" y="-92" width="320" height="88" fill="#f6e6cb"/>
-<rect x="84" y="-168" width="52" height="38" fill="#9fd0e6"/><path d="M110-168v38M84-149h52" stroke="#fff" stroke-width="4"/>
-<rect x="-146" y="-126" width="104" height="18" rx="4" fill="#6f9cc4"/><rect x="-146" y="-134" width="28" height="12" rx="5" fill="#fff"/><path d="M-150-146v44M-42-122v20" stroke="#7a5a41" stroke-width="7"/>
-<path d="M12-126H64" stroke="#7a5a41" stroke-width="7"/><path d="M18-126v24M58-126v24" stroke="#7a5a41" stroke-width="5"/><path d="M28-130v-22h24v22z" fill="#3f4a55"/>
-<path d="M-140-4v-34q0-9 9-9h64q9 0 9 9v34z" fill="#d98b5f"/><path d="M-146-4v-22q0-7 8-7t8 7v22zM-68-4v-22q0-7 8-7t8 7v22z" fill="#c4764c"/>
-<path d="M136-4v-20h18v20z" fill="#b3614a"/><path d="M145-24q-18-8-14-30q14 6 14 30q0-24 16-28q2 22-16 28z" fill="#5f9a5b"/>
-<path d="M-30-92v12" stroke="#7a5a41" stroke-width="3"/><path d="M-44-68q0-13 14-13t14 13z" fill="#e9b94c"/>
-<g class="slide"><rect x="6" y="-76" width="56" height="72" fill="#7a5a41"/><path d="M12-70h44v17H12zM12-48h44v17H12zM12-26h44v17H12z" fill="#fbf2df"/><path d="M15-54v-13h6v13zM22-54v-15h5v15zM29-54v-11h7v11z" fill="#c4553d"/><path d="M34-32v-14h6v14zM41-32v-12h7v12z" fill="#3f7fa6"/><path d="M15-10v-14h7v14zM23-10v-11h5v11z" fill="#5f9a5b"/></g>
-<g class="size"><path d="M68-90H126" stroke="#c4392b" stroke-width="3"/><path d="M75-95L67-90L75-85M119-95L127-90L119-85" stroke="#c4392b" stroke-width="3" fill="none"/></g>
-<path d="M232 0v-46h34v46" fill="none" stroke="#7a5a41" stroke-width="6"/><rect x="226" y="-62" width="46" height="26" rx="5" fill="#c4392b"/></g>
-
-<g class="pic" id="p-dialect" data-time="1.05" transform="translate(400 400)" style="display:none"><path d="M-318-34L-222-190L-126-34Z" fill="#94784f"/><path d="M-222-190L-126-34H-150L-226-170Z" fill="#7a6240"/><path d="M-236-194h28l6 12h-40z" fill="#6b5436"/><rect x="-296" y="-34" width="148" height="34" fill="#ead9b8"/><path d="M-280-28h34v28h-34zM-206-28h40v18h-40z" fill="#6b5436"/><path d="M-222-28v18M-190-28v18" stroke="#ead9b8" stroke-width="3"/><path d="M-240-92h36v24h-36z" fill="#ead9b8"/><path d="M-222-92v24M-240-80h36" stroke="#6b5436" stroke-width="3"/>
-<rect x="-78" y="-126" width="156" height="126" fill="#e2cda6"/><path d="M-94-122L-76-152H76L94-122Z" fill="#4d5963"/><path d="M-90-66L-78-84H78L90-66Z" fill="#4d5963"/><path d="M-62-116h124v28H-62z" fill="#6b4a32"/><path d="M-54-116v28M-44-116v28M-34-116v28M-24-116v28M-14-116v28M-4-116v28M6-116v28M16-116v28M26-116v28M36-116v28M46-116v28" stroke="#e2cda6" stroke-width="3"/><path d="M-66-60h48v60h-48z" fill="#6b4a32"/><path class="noren" d="M4-60h60v30l-10-4-10 4-10-4-10 4-10-4-10 4z" fill="#2f5f8f"/><path d="M4-30h60v30H4z" fill="#8a6445"/>
-<path d="M132-60L156-104H284L310-60Z" fill="#c9573f"/><path d="M168-104L150-60M192-104L180-60M220-104V-60M248-104L260-60M272-104L290-60M144-82H298" stroke="#f4e3cf" stroke-width="3"/><rect x="146" y="-60" width="150" height="60" fill="#f7ecd6"/><path d="M166-50h40v50h-40zM226-50h50v28h-50z" fill="#7f9aa5"/><path d="M110 0v-16h210v16z" fill="#b9b2a3"/><path d="M124-16v16M150-16v16M182-16v16M214-16v16M246-16v16M280-16v16" stroke="#948d7e" stroke-width="3"/><path d="M334 0Q330-60 340-92" stroke="#8a6a4f" stroke-width="8" fill="none"/><path d="M340-92q-40-16-52 14q28-14 52-14q-26-34-52-20q34-2 52 20q12-36 40-26q-26 4-40 26q36-8 44 18q-20-16-44-18z" fill="#4f9560"/>
-<g font-size="21" font-weight="700" text-anchor="middle" fill="#23211d"><g class="say s1"><path d="M-300-268h108q14 0 14 14v18q0 14-14 14h-34l-16 20-2-20h-56q-14 0-14-14v-18q0-14 14-14z" fill="#fffdf6"/><text x="-246" y="-238">めんこい</text></g><g class="say s2"><path d="M-52-236h108q14 0 14 14v18q0 14-14 14h-44l-14 20-4-20h-46q-14 0-14-14v-18q0-14 14-14z" fill="#fffdf6"/><text x="2" y="-206">おおきに</text></g><g class="say s3"><path d="M142-196h154q14 0 14 14v18q0 14-14 14h-64l-14 22-6-22h-70q-14 0-14-14v-18q0-14 14-14z" fill="#fffdf6"/><text x="219" y="-166">なんくるないさ</text></g></g></g>
-
-<g class="pic" id="p-anchor" data-time="1.62" transform="translate(400 400)" style="display:none"><path d="M-640-22H640Q730-20 800 34H-800Q-730-20-640-22Z" fill="#3f8fb8"/><path class="wave" d="M-700 6q14-8 28 0t28 0M-210 20q14-8 28 0t28 0M-30-4q14-8 28 0t28 0M250 22q14-8 28 0t28 0M360-4q14-8 28 0t28 0M640 10q14-8 28 0t28 0" stroke="#cfe9f4" stroke-width="4" fill="none"/>
-<path d="M-390-18q30-34 96-34t92 34z" fill="#7a8a6b"/><path d="M-322-46L-312-206H-272L-262-46Z" fill="#fdfbf5"/><path d="M-318-104L-315-150H-269L-266-104Z" fill="#c9473a"/><rect x="-326" y="-216" width="68" height="11" rx="3" fill="#33424d"/><rect x="-308" y="-246" width="32" height="30" fill="#ffe79a"/><path d="M-314-246L-292-266L-270-246Z" fill="#c9473a"/><g class="lamp"><path d="M-292-232L-120-282V-196Z" fill="#fff6cf" opacity=".5"/></g>
-<g fill="#c9c3b5"><path d="M-184-34H-84V-22H-184Z"/><path d="M-56-34H44V-22H-56Z"/><path d="M72-34H400V-22H72Z"/></g><path d="M-170-22V8M-98-22V8M-42-22V8M30-22V8M88-22V8M180-22V8M280-22V8M370-22V8" stroke="#8d8778" stroke-width="8"/>
-<g font-size="27" font-weight="700" text-anchor="middle" fill="#17466b"><path d="M-134-34V-66M-6-34V-66M116-34V-66" stroke="#6d675a" stroke-width="6"/><g fill="#fffdf6" stroke="#17466b" stroke-width="4"><rect x="-168" y="-108" width="68" height="44" rx="7"/><rect x="-40" y="-108" width="68" height="44" rx="7"/><rect x="78" y="-108" width="76" height="44" rx="7"/></g><text x="-134" y="-76">22</text><text x="-6" y="-76">80</text><text x="116" y="-76">443</text></g>
-<path d="M-178-16h74l-12 22h-52z" fill="#dfa03a"/><path d="M-152-16v-22l24 22z" fill="#fffdf6"/>
-<g class="ship"><path d="M-104-14H112L92 22H-84Z" fill="#b8433a"/><path d="M-100-6H106" stroke="#fffdf6" stroke-width="4"/><path d="M-84-14v-52h44v52z" fill="#fffdf6"/><path d="M-76-58h28v12h-28z" fill="#3f6f8a"/><path d="M-70-66v-20h16v20z" fill="#dfa03a"/><path d="M-30-14v-24h38v24zM12-14v-24h38v24zM-10-38v-22h38v22z" fill="#2f7f6b"/><path d="M12-14v-24h38v24z" fill="#dfa03a"/><path d="M54-14v-24h38v24z" fill="#476f9f"/></g></g>
-
-<g class="pic" id="p-tate" data-time="2" transform="translate(400 400)" style="display:none"><path d="M-400 0V-92L-340-126H-190L-130-92V0Z" fill="#4a3c48"/><path d="M-414-88L-344-132H-186L-116-88L-128-80H-402Z" fill="#33293a"/><path d="M-372-66h64v66h-64zM-286-66h52v40h-52zM-214-66h60v66h-60z" fill="#ffd589"/><path d="M-340-66v66M-260-66v40M-184-66v66" stroke="#4a3c48" stroke-width="4"/>
-<path d="M150 0V-84L206-116H352L408-84V0Z" fill="#4a3c48"/><path d="M138-80L202-122H356L420-80L408-72H150Z" fill="#33293a"/><path d="M174-58h70v58h-70zM270-58h110v36H270z" fill="#ffc873"/><path d="M209-58v58M306-58v36M342-58v36" stroke="#4a3c48" stroke-width="4"/>
-<path d="M-120-196Q15-150 150-196" stroke="#33293a" stroke-width="3" fill="none"/><g class="lantern"><g fill="#ff9d5c"><ellipse cx="-86" cy="-172" rx="13" ry="16"/><ellipse cx="116" cy="-172" rx="13" ry="16"/></g><g fill="#fff1c9" opacity=".7"><ellipse cx="-86" cy="-172" rx="6" ry="11"/><ellipse cx="116" cy="-172" rx="6" ry="11"/></g></g>
-<path d="M-66 0V-250M96 0V-250" stroke="#33293a" stroke-width="8"/><path d="M-78-250H108" stroke="#33293a" stroke-width="9"/>
-<rect class="paper" x="-50" y="-50" width="100" height="100" fill="#fff8e8"/>
-<g class="yoko" font-weight="700" fill="#2c2430"><text x="15" y="-128" font-size="25" text-anchor="middle"># 春はあけぼの</text><path d="M-68-108H98M-68-94H60" stroke="#2c2430" stroke-width="5" opacity=".45"/></g>
-<g class="tate" font-weight="700" fill="#2c2430" font-size="27" text-anchor="middle"><text><tspan x="33" y="-202">春</tspan><tspan x="33" y="-172">は</tspan><tspan x="33" y="-142">あ</tspan><tspan x="33" y="-112">け</tspan><tspan x="33" y="-82">ぼ</tspan><tspan x="33" y="-52">の</tspan></text><path d="M6-224V-60M-8-224V-104" stroke="#2c2430" stroke-width="5" opacity=".45"/></g></g>
-
-<g class="pic" id="p-solid" data-time="2.2" transform="translate(400 400)" style="display:none"><path d="M-470 0H470L530 34H-530Z" fill="#6d5a63"/><path d="M-490 12H490M-300 0l-30 34M-150 0l-16 34M0 0v34M150 0l16 34M300 0l30 34" stroke="#8a727b" stroke-width="3"/>
-<path d="M-330 0v-46" stroke="#33293a" stroke-width="10"/><circle cx="-330" cy="-84" r="48" fill="#4c5a4c"/><circle cx="-366" cy="-62" r="30" fill="#4c5a4c"/><path d="M340 0v-46" stroke="#33293a" stroke-width="10"/><circle cx="340" cy="-88" r="50" fill="#4c5a4c"/><circle cx="376" cy="-64" r="30" fill="#4c5a4c"/>
-<path d="M-108 0v-20h216v20zM-82-20v-18H82v18zM-40-38v-54h80v54z" fill="#d9cfc9"/><path d="M40-38v-54H22v54zM82-20v-18H60v18zM108 0v-20H84v20z" fill="#b5a7a4"/>
-<circle cx="0" cy="-184" r="118" fill="url(#halo)" opacity=".5"/>
-<path d="M-128-60a128 26 0 0 0 256 0" fill="none" stroke="#ffe9b0" stroke-width="5" stroke-linecap="round"/><path d="M112-74l16 13 12-17" fill="none" stroke="#ffe9b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(0 -180)"><g class="star"><path d="M0-84L22-28L82-26L35 11L51 69L0 36L-51 69L-35 11L-82-26L-22-28Z" fill="#9c5f16" transform="translate(7 3)"/><path d="M0-84L22-28L82-26L35 11L51 69L0 36L-51 69L-35 11L-82-26L-22-28Z" fill="url(#gold)"/></g><g class="heart"><path d="M0 72C-96 8-92-66-44-70C-18-72-4-54 0-40C4-54 18-72 44-70C92-66 96 8 0 72Z" fill="#9c5f16" transform="translate(7 3)"/><path d="M0 72C-96 8-92-66-44-70C-18-72-4-54 0-40C4-54 18-72 44-70C92-66 96 8 0 72Z" fill="url(#gold)"/></g></g>
-<g fill="#33293a"><circle cx="-196" cy="-66" r="13"/><path d="M-214 0v-34q0-18 18-18t18 18v34z"/><circle cx="198" cy="-62" r="12"/><path d="M181 0v-32q0-17 17-17t17 17v32z"/></g>
-<g class="see1"><path d="M-268-150h70q12 0 12 12v34q0 12-12 12h-14l-10 14-8-14h-38q-12 0-12-12v-34q0-12 12-12z" fill="#fff8e8"/><path d="M-233-144l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z" fill="#d98a1e"/></g><g class="see2"><path d="M200-146h70q12 0 12 12v34q0 12-12 12h-42l-10 14-8-14h-10q-12 0-12-12v-34q0-12 12-12z" fill="#fff8e8"/><path d="M235-98c-24-16-22-34-11-35c6 0 10 4 11 8c1-4 5-8 11-8c11 1 13 19-11 35z" fill="#d94f5c"/></g></g>
-
-<g class="pic" id="p-shikuty" data-time="2.82" transform="translate(400 400)" style="display:none"><!-- 四国の 4 県。手で起こした、おおよその形 --><path d="M-620-196H620V34H-620Z" fill="#294a7c"/><path d="M-620-196H620V-190H-620Z" fill="#6d86b8" opacity=".6"/>
-<path class="wave" d="M-370-130h54M-270-164h40M230-150h60M300-104h70M-380-54h70M250-26h64M-300 14h50M130 20h70M330-62h40" stroke="#8fb0de" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-<path d="M-900 34Q-760-236-600-176T-404 34ZM404 34Q500-146 640-196T900 34Z" fill="#1d2b50"/><path d="M-424-26q10-44 26-58M430-20q-4-40-18-60" stroke="#ffd589" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 16" fill="none"/>
-<g transform="translate(0 20)"><g transform="translate(6 -72) matrix(1.2 0 -.17 .78 0 0) translate(0 148)" fill="#16294d" stroke="#16294d" stroke-width="9" stroke-linejoin="round"><path d="M-152.2 -118.4Q-164.6 -115.9 -148.1 -121.8L-132.6 -127.4Q-116.2 -133.3 -113.7 -140.7L-111.4 -147.7Q-108.9 -155.1 -99.8 -166.9L-91.3 -178.0Q-82.3 -189.9 -79.4 -195.8L-76.7 -201.3Q-73.8 -207.2 -64.3 -214.6L-55.4 -221.6Q-46.0 -229.0 -39.4 -219.6L-33.2 -210.8Q-26.6 -201.5 -20.9 -203.4L-15.4 -205.3Q-9.7 -207.2 2.7 -210.7L26.6 -217.4L39.9 -214.5L38.7 -194.2L13.2 -183.7Q0.0 -178.3 -13.6 -174.8L-26.4 -171.6Q-39.9 -168.1 -46.1 -155.8L-51.9 -144.2Q-58.1 -131.9 -63.0 -117.1L-67.7 -103.1Q-72.6 -88.3 -75.9 -77.0L-82.3 -55.0L-96.7 -57.9Q-104.1 -59.4 -102.8 -71.7L-101.7 -83.3Q-100.4 -95.6 -106.6 -101.0L-112.4 -106.1Q-118.6 -111.6 -121.9 -115.5L-125.0 -119.2Q-128.3 -123.2 -140.6 -120.7Z"/><path d="M39.9 -214.5L53.5 -222.2Q60.5 -226.1 71.6 -229.6L82.1 -232.8Q93.2 -236.3 105.5 -239.2L129.5 -244.9L144.6 -244.9Q152.5 -244.9 150.8 -236.1L149.3 -227.7Q147.6 -218.8 153.4 -208.0L158.8 -197.8Q164.6 -186.9 152.2 -178.6L140.6 -170.7Q128.3 -162.3 122.9 -156.4L112.5 -144.9L97.4 -156.4Q89.5 -162.3 81.7 -169.2L74.4 -175.7Q66.6 -182.6 57.1 -186.5L38.7 -194.2Z"/><path d="M38.7 -194.2L57.1 -186.5Q66.6 -182.6 74.4 -175.7L81.7 -169.2Q89.5 -162.3 97.4 -156.4L112.5 -144.9L102.1 -117.1Q96.8 -102.9 85.3 -114.7L74.4 -125.8Q62.9 -137.7 48.5 -138.1L35.0 -138.6Q20.6 -139.1 16.0 -132.7L11.8 -126.7Q7.3 -120.2 1.1 -120.7L-4.7 -121.2Q-10.9 -121.7 -12.9 -112.3L-14.9 -103.5Q-16.9 -94.1 -25.6 -86.3L-33.7 -78.8Q-42.3 -71.0 -43.6 -55.7L-44.7 -41.3Q-46.0 -26.0 -59.1 -29.5L-71.5 -32.7Q-84.7 -36.2 -83.9 -42.6L-82.3 -55.0L-75.9 -77.0Q-72.6 -88.3 -67.7 -103.1L-63.0 -117.1Q-58.1 -131.9 -51.9 -144.2L-46.1 -155.8Q-39.9 -168.1 -26.4 -171.6L-13.6 -174.8Q0.0 -178.3 13.2 -183.7Z"/></g></g>
-<g transform="translate(6 -72) matrix(1.2 0 -.17 .78 0 0) translate(0 148)" stroke="#fffdf6" stroke-width="4" stroke-linejoin="round"><path d="M26.6 -217.4L29.0 -226.0Q30.2 -230.5 27.4 -237.8L24.7 -244.8Q21.8 -252.2 31.7 -252.7L40.9 -253.2Q50.8 -253.7 54.1 -257.1L57.2 -260.3Q60.5 -263.8 67.5 -263.3L74.1 -262.8Q81.1 -262.4 85.6 -265.3L89.9 -268.1Q94.4 -271.0 96.8 -266.6L99.2 -262.4Q101.6 -258.0 111.1 -253.6L129.5 -244.9L105.5 -239.2Q93.2 -236.3 82.1 -232.8L71.6 -229.6Q60.5 -226.1 53.5 -222.2L39.9 -214.5Z" fill="#1d3763" stroke-dasharray="8 7" stroke-width="3"/><path d="M-152.2 -118.4Q-164.6 -115.9 -148.1 -121.8L-132.6 -127.4Q-116.2 -133.3 -113.7 -140.7L-111.4 -147.7Q-108.9 -155.1 -99.8 -166.9L-91.3 -178.0Q-82.3 -189.9 -79.4 -195.8L-76.7 -201.3Q-73.8 -207.2 -64.3 -214.6L-55.4 -221.6Q-46.0 -229.0 -39.4 -219.6L-33.2 -210.8Q-26.6 -201.5 -20.9 -203.4L-15.4 -205.3Q-9.7 -207.2 2.7 -210.7L26.6 -217.4L39.9 -214.5L38.7 -194.2L13.2 -183.7Q0.0 -178.3 -13.6 -174.8L-26.4 -171.6Q-39.9 -168.1 -46.1 -155.8L-51.9 -144.2Q-58.1 -131.9 -63.0 -117.1L-67.7 -103.1Q-72.6 -88.3 -75.9 -77.0L-82.3 -55.0L-96.7 -57.9Q-104.1 -59.4 -102.8 -71.7L-101.7 -83.3Q-100.4 -95.6 -106.6 -101.0L-112.4 -106.1Q-118.6 -111.6 -121.9 -115.5L-125.0 -119.2Q-128.3 -123.2 -140.6 -120.7Z" fill="#f7b063"/><path d="M38.7 -194.2L57.1 -186.5Q66.6 -182.6 74.4 -175.7L81.7 -169.2Q89.5 -162.3 97.4 -156.4L112.5 -144.9L102.1 -117.1Q96.8 -102.9 85.3 -114.7L74.4 -125.8Q62.9 -137.7 48.5 -138.1L35.0 -138.6Q20.6 -139.1 16.0 -132.7L11.8 -126.7Q7.3 -120.2 1.1 -120.7L-4.7 -121.2Q-10.9 -121.7 -12.9 -112.3L-14.9 -103.5Q-16.9 -94.1 -25.6 -86.3L-33.7 -78.8Q-42.3 -71.0 -43.6 -55.7L-44.7 -41.3Q-46.0 -26.0 -59.1 -29.5L-71.5 -32.7Q-84.7 -36.2 -83.9 -42.6L-82.3 -55.0L-75.9 -77.0Q-72.6 -88.3 -67.7 -103.1L-63.0 -117.1Q-58.1 -131.9 -51.9 -144.2L-46.1 -155.8Q-39.9 -168.1 -26.4 -171.6L-13.6 -174.8Q0.0 -178.3 13.2 -183.7Z" fill="#74cb99"/><path d="M39.9 -214.5L53.5 -222.2Q60.5 -226.1 71.6 -229.6L82.1 -232.8Q93.2 -236.3 105.5 -239.2L129.5 -244.9L144.6 -244.9Q152.5 -244.9 150.8 -236.1L149.3 -227.7Q147.6 -218.8 153.4 -208.0L158.8 -197.8Q164.6 -186.9 152.2 -178.6L140.6 -170.7Q128.3 -162.3 122.9 -156.4L112.5 -144.9L97.4 -156.4Q89.5 -162.3 81.7 -169.2L74.4 -175.7Q66.6 -182.6 57.1 -186.5L38.7 -194.2Z" fill="#7dbcf0"/></g>
-<g class="snap"><g class="side" transform="translate(0 16)"><path transform="translate(6 -72) matrix(1.2 0 -.17 .78 0 0) translate(0 148)" d="M26.6 -217.4L29.0 -226.0Q30.2 -230.5 27.4 -237.8L24.7 -244.8Q21.8 -252.2 31.7 -252.7L40.9 -253.2Q50.8 -253.7 54.1 -257.1L57.2 -260.3Q60.5 -263.8 67.5 -263.3L74.1 -262.8Q81.1 -262.4 85.6 -265.3L89.9 -268.1Q94.4 -271.0 96.8 -266.6L99.2 -262.4Q101.6 -258.0 111.1 -253.6L129.5 -244.9L105.5 -239.2Q93.2 -236.3 82.1 -232.8L71.6 -229.6Q60.5 -226.1 53.5 -222.2L39.9 -214.5Z" fill="#9c3a2e" stroke="#9c3a2e" stroke-width="7" stroke-linejoin="round"/></g><path transform="translate(6 -72) matrix(1.2 0 -.17 .78 0 0) translate(0 148)" d="M26.6 -217.4L29.0 -226.0Q30.2 -230.5 27.4 -237.8L24.7 -244.8Q21.8 -252.2 31.7 -252.7L40.9 -253.2Q50.8 -253.7 54.1 -257.1L57.2 -260.3Q60.5 -263.8 67.5 -263.3L74.1 -262.8Q81.1 -262.4 85.6 -265.3L89.9 -268.1Q94.4 -271.0 96.8 -266.6L99.2 -262.4Q101.6 -258.0 111.1 -253.6L129.5 -244.9L105.5 -239.2Q93.2 -236.3 82.1 -232.8L71.6 -229.6Q60.5 -226.1 53.5 -222.2L39.9 -214.5Z" fill="#f4705c" stroke="#fffdf6" stroke-width="4" stroke-linejoin="round"/></g>
-<path class="spark" d="M152-206l10-21M192-196l20-15M112-206l-6-22" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/>
-<path d="M-296-2h56l-10 16h-36z" fill="#0f1b38"/><circle class="lantern" cx="-268" cy="-12" r="6" fill="#ffd589"/></g>
-
-<g class="pic" id="p-shogi" data-time="3" transform="translate(400 400)" style="display:none"><path d="M-470 0H470L530 34H-530Z" fill="#1c2740"/><path d="M-150 4L-60-300H-10L-90 4ZM150 4L60-300H10L90 4Z" fill="url(#beam)" opacity=".55"/>
-<path d="M-176 0L-150-26H150L176 0Z" fill="#39445f"/><path d="M-150-26H150V-20H-150Z" fill="#55617f"/>
-<g stroke="#7d4f2a" stroke-width="7"><path d="M-128-34V-216M76-34V-216M128-76V-256M-76-76V-256"/></g>
-<g><path d="M-140-36H84L140-82H-84Z" fill="#e9bd71"/><path d="M-140-36H84V-26H-140ZM84-36L140-82V-72L84-26Z" fill="#b27a35"/><path d="M-108-36L-52-82M-76-36L-20-82M-44-36L12-82M-12-36L44-82M20-36L76-82M52-36L108-82M-128-46H96M-116-56H108M-104-66H120" stroke="#8a5a26" stroke-width="2"/></g>
-<g transform="translate(0 -88)"><path d="M-140-36H84L140-82H-84Z" fill="#f0c77e"/><path d="M-140-36H84V-26H-140ZM84-36L140-82V-72L84-26Z" fill="#b27a35"/><path d="M-108-36L-52-82M-76-36L-20-82M-44-36L12-82M-12-36L44-82M20-36L76-82M52-36L108-82M-128-46H96M-116-56H108M-104-66H120" stroke="#8a5a26" stroke-width="2"/></g>
-<g transform="translate(0 -176)"><path d="M-140-36H84L140-82H-84Z" fill="#f7d592"/><path d="M-140-36H84V-26H-140ZM84-36L140-82V-72L84-26Z" fill="#b27a35"/><path d="M-108-36L-52-82M-76-36L-20-82M-44-36L12-82M-12-36L44-82M20-36L76-82M52-36L108-82M-128-46H96M-116-56H108M-104-66H120" stroke="#8a5a26" stroke-width="2"/></g>
-<g id="koma" fill="#fff3cf" stroke="#8a5a26" stroke-width="2.5" stroke-linejoin="round"><path d="M-92-50l4-24 12-8 12 8 4 24z"/><path d="M52-60l4-24 12-8 12 8 4 24z"/><path d="M-60-146l4-24 12-8 12 8 4 24z"/><path d="M66-138l4-24 12-8 12 8 4 24z"/><path d="M-84-228l4-24 12-8 12 8 4 24z"/><path d="M40-240l4-24 12-8 12 8 4 24z"/></g>
-<g class="climb"><path d="M-22-54l5-30 15-10 15 10 5 30z" fill="#ffe08a" stroke="#c4392b" stroke-width="3.5" stroke-linejoin="round"/></g>
-<g class="lantern" fill="#ffcf7a"><circle cx="-250" cy="-52" r="12"/><circle cx="250" cy="-52" r="12"/></g><path d="M-250-40V0M250-40V0" stroke="#55617f" stroke-width="6"/></g>
-
-<g class="pic" id="p-force" data-time="3" transform="translate(400 400)" style="display:none"><path d="M-640 34Q-430-66-60-78T330-34T640 34Z" fill="#141d36"/>
-<path d="M-250-58V-108H-110V-70Z" fill="#aeb9d6"/><path d="M-262-108A82 78 0 0 1-98-108Z" fill="#d7deef"/><path d="M-196-184L-166-186L-138-108H-172Z" fill="#2a355a"/><path d="M-176-150L-118-206L-106-194L-160-136Z" fill="#8d9ac0"/><path d="M-262-108H-98V-100H-262Z" fill="#8d9ac0"/><rect x="-196" y="-92" width="24" height="26" fill="#ffd589"/>
-<g transform="translate(150 -236)"><circle r="96" fill="url(#halo)" opacity=".8"/><g fill="none" stroke="#9fb2e8" stroke-width="2" opacity=".55"><ellipse rx="86" ry="34" transform="rotate(-14)"/><ellipse rx="136" ry="56" transform="rotate(-14)"/><ellipse rx="192" ry="80" transform="rotate(-14)"/></g><circle r="20" fill="#ffe08a"/>
-<g transform="rotate(-14)"><g class="orb o1" style="--x:86px;--y:34px;--t:4.4s"><circle r="8" fill="#8fd6ff"/></g><g class="orb o2" style="--x:136px;--y:56px;--t:8s"><circle r="11" fill="#ff9d8a"/></g><g class="orb o3" style="--x:192px;--y:80px;--t:13s"><circle r="7" fill="#c9f2b0"/></g></g></g>
-<path class="throw" d="M-84-196Q-30-300 34-318" fill="none" stroke="#fff3c4" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 11"/></g>
-
-<g class="pic" id="p-hanabi" data-time="3" transform="translate(400 400)" style="display:none"><path d="M-640-34H640Q730-30 800 34H-800Q-730-30-640-34Z" fill="#16264a"/><path d="M-640-34H640V-28H-640Z" fill="#2c3f6e"/>
-<g class="glow2"><path d="M-190-10h70M-160 8h50M20-14h80M40 6h64M210-6h60M196 14h44" stroke="#ffb27a" stroke-width="5" stroke-linecap="round" opacity=".55"/></g>
-<g class="burst b1" transform="translate(-120 -262)"><g class="open-b"><path d="M26 0L78 0M24 9L73 27M20 17L60 50M13 23L39 68M5 26L14 77M-5 26L-14 77M-13 23L-39 68M-20 17L-60 50M-24 9L-73 27M-26 0L-78 0M-24 -9L-73 -27M-20 -17L-60 -50M-13 -23L-39 -68M-5 -26L-14 -77M5 -26L14 -77M13 -23L39 -68M20 -17L60 -50M24 -9L73 -27" stroke="#ff8f7a"/><path d="M10 2L39 7M9 5L35 20M6 8L26 31M3 9L14 38M0 10L0 40M-3 9L-14 38M-6 8L-26 31M-9 5L-35 20M-10 2L-39 7M-10 -2L-39 -7M-9 -5L-35 -20M-6 -8L-26 -31M-3 -9L-14 -38M-0 -10L-0 -40M3 -9L14 -38M6 -8L26 -31M9 -5L35 -20M10 -2L39 -7" stroke="#ffe08a"/><path d="M6 0L22 0M5 3L19 11M3 5L11 19M0 6L0 22M-3 5L-11 19M-5 3L-19 11M-6 0L-22 0M-5 -3L-19 -11M-3 -5L-11 -19M-0 -6L-0 -22M3 -5L11 -19M5 -3L19 -11" stroke="#fff"/></g></g>
-<g class="burst b2" transform="translate(96 -306) scale(.78)"><g class="open-b"><path d="M26 0L78 0M24 9L73 27M20 17L60 50M13 23L39 68M5 26L14 77M-5 26L-14 77M-13 23L-39 68M-20 17L-60 50M-24 9L-73 27M-26 0L-78 0M-24 -9L-73 -27M-20 -17L-60 -50M-13 -23L-39 -68M-5 -26L-14 -77M5 -26L14 -77M13 -23L39 -68M20 -17L60 -50M24 -9L73 -27" stroke="#8fd6ff"/><path d="M10 2L39 7M9 5L35 20M6 8L26 31M3 9L14 38M0 10L0 40M-3 9L-14 38M-6 8L-26 31M-9 5L-35 20M-10 2L-39 7M-10 -2L-39 -7M-9 -5L-35 -20M-6 -8L-26 -31M-3 -9L-14 -38M-0 -10L-0 -40M3 -9L14 -38M6 -8L26 -31M9 -5L35 -20M10 -2L39 -7" stroke="#fff3c4"/><path d="M6 0L22 0M5 3L19 11M3 5L11 19M0 6L0 22M-3 5L-11 19M-5 3L-19 11M-6 0L-22 0M-5 -3L-19 -11M-3 -5L-11 -19M-0 -6L-0 -22M3 -5L11 -19M5 -3L19 -11" stroke="#fff"/></g></g>
-<g class="burst b3" transform="translate(236 -214) scale(.62)"><g class="open-b"><path d="M26 0L78 0M24 9L73 27M20 17L60 50M13 23L39 68M5 26L14 77M-5 26L-14 77M-13 23L-39 68M-20 17L-60 50M-24 9L-73 27M-26 0L-78 0M-24 -9L-73 -27M-20 -17L-60 -50M-13 -23L-39 -68M-5 -26L-14 -77M5 -26L14 -77M13 -23L39 -68M20 -17L60 -50M24 -9L73 -27" stroke="#c9f2b0"/><path d="M10 2L39 7M9 5L35 20M6 8L26 31M3 9L14 38M0 10L0 40M-3 9L-14 38M-6 8L-26 31M-9 5L-35 20M-10 2L-39 7M-10 -2L-39 -7M-9 -5L-35 -20M-6 -8L-26 -31M-3 -9L-14 -38M-0 -10L-0 -40M3 -9L14 -38M6 -8L26 -31M9 -5L35 -20M10 -2L39 -7" stroke="#ffb2d9"/><path d="M6 0L22 0M5 3L19 11M3 5L11 19M0 6L0 22M-3 5L-11 19M-5 3L-19 11M-6 0L-22 0M-5 -3L-19 -11M-3 -5L-11 -19M-0 -6L-0 -22M3 -5L11 -19M5 -3L19 -11" stroke="#fff"/></g></g>
-<path class="rise" d="M-120-34V-200" stroke="#ffd98a" stroke-width="4" stroke-linecap="round" stroke-dasharray="26 400"/>
-<g fill="#0c1530"><path d="M-760 34Q-560 2-420 6T-160 6T150 4T420 8T760 34Z"/><circle cx="-236" cy="-32" r="11"/><path d="M-252 8v-22q0-15 16-15t16 15v22z"/><circle cx="-198" cy="-26" r="10"/><path d="M-212 8v-18q0-13 14-13t14 13v18z"/><circle cx="-166" cy="-14" r="8"/><path d="M-177 10v-10q0-11 11-11t11 11v10z"/><circle cx="246" cy="-30" r="11"/><path d="M230 10v-24q0-15 16-15t16 15v24z"/><circle cx="286" cy="-26" r="10"/><path d="M272 10v-20q0-13 14-13t14 13v20z"/></g></g>
-
-</g>
-<rect class="fore" x="-1400" width="3600" height="500" fill="url(#fore)"/>
-</g>
-</svg>
+    <div class="track" aria-hidden="true">
+      <div class="scene" data-at="flitelet"><img src="img/flitelet-800.avif" srcset="img/flitelet-800.avif 800w, img/flitelet-1536.avif 1536w" sizes="(min-width: 62rem) 44rem, 100vw" width="1536" height="960" alt="" fetchpriority="high" draggable="false"><i class="glow"></i></div>
+      <div class="scene" hidden><img sizes="(min-width: 62rem) 44rem, 100vw" width="1536" height="960" alt="" draggable="false"><i class="glow"></i></div>
+      <div class="tunnel" hidden></div>
+    </div>
   </div>
   <div class="sign life">
     <div class="head"><b id="line">旅と暮らし</b><span id="state">停車中</span><button class="auto" type="button" aria-pressed="false" hidden><svg class="run" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l9.5 6L3 13z"/></svg><svg class="stop" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.6v12H2zM8.4 1H12v12H8.4z"/></svg>自動でめぐる</button></div>
@@ -296,20 +161,20 @@
   <section class="life" aria-labelledby="life">
     <h2 id="life">旅と暮らし</h2>
     <ul>
-      <li data-pic="p-flitelet"><a href="https://flitelet.riumu.net/"><span class="name">フライトレット</span><span class="what">飛行機の旅の準備と記録を、1&nbsp;冊に。通信のない機内でも。</span></a></li>
+      <li data-pic="flitelet"><a href="https://flitelet.riumu.net/"><span class="name">フライトレット</span><span class="what">飛行機の旅の準備と記録を、1&nbsp;冊に。通信のない機内でも。</span></a></li>
       <li><a href="https://wanderpath-journey.megu.riumu.net/"><span class="name">旅の軌跡</span><span class="what">行きながら時刻と費用を残し、帰ってからまとめる旅の記録。</span></a></li>
       <li><a href="https://app.reachtrail.riumu.net/"><span class="name">ReachTrail</span><span class="what">いつもの場所からランチの店までの、距離と階数を記録。</span></a></li>
       <li><a href="https://download.reachtrail.riumu.net/"><span class="name">ReachTrail の Mac 版</span><span class="what">同じ記録を、Mac のアプリで。</span></a></li>
       <li><a href="https://app.frelocator.riumu.net/"><span class="name">FRELOCATOR</span><span class="what">空いた時間の計画も、1&nbsp;週間の振り返りも、1&nbsp;か所で。</span></a></li>
-      <li data-pic="p-room"><a href="https://torifo.github.io/room-design/"><span class="name">部屋レイアウト</span><span class="what">部屋の大きさを入れて、家具を実寸の比率で並べる。</span></a></li>
+      <li data-pic="room"><a href="https://torifo.github.io/room-design/"><span class="name">部屋レイアウト</span><span class="what">部屋の大きさを入れて、家具を実寸の比率で並べる。</span></a></li>
     </ul>
   </section>
   <section class="learn" aria-labelledby="learn">
     <h2 id="learn">調べる・学ぶ</h2>
     <ul>
-      <li data-pic="p-dialect"><a href="https://dialect-pouch.riumu.net/"><span class="name">方言ポーチ</span><span class="what">日本各地の方言を、出典つきで調べて眺める。</span></a></li>
+      <li data-pic="dialect"><a href="https://dialect-pouch.riumu.net/"><span class="name">方言ポーチ</span><span class="what">日本各地の方言を、出典つきで調べて眺める。</span></a></li>
       <li><a href="https://http-anatomy.riumu.net/"><span class="name">HTMX解剖室</span><span class="what">ボタンを押すと飛ぶ通信の中身を、開いて確かめる。</span></a></li>
-      <li data-pic="p-anchor"><a href="https://riumu.net/anchor-ports/"><span class="name">Anchor Ports</span><span class="what">ネットワークのポート番号を、航海図に見立てて読む。</span></a></li>
+      <li data-pic="anchor"><a href="https://riumu.net/anchor-ports/"><span class="name">Anchor Ports</span><span class="what">ネットワークのポート番号を、航海図に見立てて読む。</span></a></li>
       <li><a href="https://riumu.net/slate-errors/"><span class="name">Slate Errors</span><span class="what">404&nbsp;などのエラーの意味と直し方を、黒板で学び直す。</span></a></li>
       <li><a href="https://name-that-motion.riumu.net/"><span class="name">なんていうごき</span><span class="what">動画やサイトの動きの名前を、動く見本で調べる図鑑。</span></a></li>
       <li><a href="https://torifo.github.io/prism-flags/"><span class="name">PRISMFLAGS</span><span class="what">同じフラグが、ツールごとにどう変わるかの事典。</span></a></li>
@@ -323,8 +188,8 @@
     <h2 id="make">書く・作る</h2>
     <ul>
       <li><a href="https://torifo.github.io/noveditor/"><span class="name">ノヴェディタ</span><span class="what">小説を書くためのエディタ。オフラインでも書けます。</span></a></li>
-      <li data-pic="p-tate"><a href="https://torifonium.github.io/tatemd/"><span class="name">TATEmd</span><span class="what">Markdown で書いた文が、その場で縦書きに。</span></a></li>
-      <li data-pic="p-solid"><a href="https://torifo.github.io/ambiguous-3d-studio/"><span class="name">Ambiguous 3D Studio</span><span class="what">正面は星、横はハート。向きで形が変わる立体を作る。</span></a></li>
+      <li data-pic="tate"><a href="https://torifonium.github.io/tatemd/"><span class="name">TATEmd</span><span class="what">Markdown で書いた文が、その場で縦書きに。</span></a></li>
+      <li data-pic="solid"><a href="https://torifo.github.io/ambiguous-3d-studio/"><span class="name">Ambiguous 3D Studio</span><span class="what">正面は星、横はハート。向きで形が変わる立体を作る。</span></a></li>
       <li><a href="https://torifo.github.io/design-particle-glyph/"><span class="name">particle-glyph</span><span class="what">好きな文字を、光の粒で組み上げるロゴ。</span></a></li>
       <li><a href="https://bookmarklet-kit.riumu.net/"><span class="name">ブックマークレット集</span><span class="what">見ているページで動く、ブックマークのギャラリー。</span></a></li>
       <li><a href="https://torifo.github.io/portion-flow/"><span class="name">Portion-Flow</span><span class="what">比率を入れて、合計を分ける。ただそれだけの、道具。</span></a></li>
@@ -335,14 +200,14 @@
   <section class="play" aria-labelledby="play">
     <h2 id="play">遊ぶ</h2>
     <ul>
-      <li data-pic="p-shikuty"><a href="https://shikuty.opus.riumu.net/"><span class="name">シクティ</span><span class="what">日本地図のジグソーパズル。昔の市町村のピースでも組めます。</span></a></li>
+      <li data-pic="shikuty"><a href="https://shikuty.opus.riumu.net/"><span class="name">シクティ</span><span class="what">日本地図のジグソーパズル。昔の市町村のピースでも組めます。</span></a></li>
       <li><a href="https://jgeo.opus.riumu.net/"><span class="name">JGeo</span><span class="what">街角の写真を見て、どの都道府県かを当てるゲーム。</span></a></li>
-      <li data-pic="p-shogi"><a href="https://torifo.github.io/sanju-shogi-game/"><span class="name">三重将棋</span><span class="what">盤が 3&nbsp;層に重なった将棋。駒は、上下の層にも動きます。</span></a></li>
+      <li data-pic="shogi"><a href="https://torifo.github.io/sanju-shogi-game/"><span class="name">三重将棋</span><span class="what">盤が 3&nbsp;層に重なった将棋。駒は、上下の層にも動きます。</span></a></li>
       <li><a href="https://torifo.github.io/fade-ticae/"><span class="name">ticae</span><span class="what">自分の 4&nbsp;手目で、最初の印が消える三目並べ。</span></a></li>
       <li><a href="https://torifo.github.io/fudagit-web/"><span class="name">Fudagit</span><span class="what">説明がじわじわ浮かぶ、Git&nbsp;コマンドのかるた。</span></a></li>
       <li><a href="https://torifo.github.io/aloft-webgpu/"><span class="name">aloft</span><span class="what">富士山やヒマラヤのまわりを、操縦して飛ぶ。パソコン向け。</span></a></li>
-      <li data-pic="p-force"><a href="https://torifo.github.io/starforge-webgpu/"><span class="name">starforge</span><span class="what">星をつかんで投げて、重力の動きを試す。パソコン向け。</span></a></li>
-      <li data-pic="p-hanabi"><a href="https://hanabi-canvas.riumu.net/"><span class="name">花火と心模様</span><span class="what">光と音に心をほどく、静かな花火。</span></a></li>
+      <li data-pic="force"><a href="https://torifo.github.io/starforge-webgpu/"><span class="name">starforge</span><span class="what">星をつかんで投げて、重力の動きを試す。パソコン向け。</span></a></li>
+      <li data-pic="hanabi"><a href="https://hanabi-canvas.riumu.net/"><span class="name">花火と心模様</span><span class="what">光と音に心をほどく、静かな花火。</span></a></li>
     </ul>
   </section>
 </div>
@@ -356,81 +221,76 @@
 </footer>
 </div>
 <script>
-// 車窓の列車。停まる駅と順番は、車窓の絵（.pic）の並びで決まる。名前・説明・行き先は、下の一覧から読む
+// 車窓の列車。停まる駅は、下の一覧で data-pic の付いた行。順番・名前・説明・行き先も、その行から読む。絵は img/<data-pic>-800.avif と -1536.avif
 (() => {
   const $ = (s) => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const stops = [...document.querySelectorAll('.pic')].map((pic) => {
-    const li = $(`[data-pic="${pic.id}"]`), sec = li.closest('section');
-    return { pic, li, time: +pic.dataset.time, url: li.querySelector('a').href, name: li.querySelector('.name').textContent, what: li.querySelector('.what').textContent, cls: sec.className, line: sec.querySelector('h2').textContent };
+  const stops = [...document.querySelectorAll('[data-pic]')].map((li) => {
+    const sec = li.closest('section');
+    return { li, pic: li.dataset.pic, url: li.querySelector('a').href, name: li.querySelector('.name').textContent, what: li.querySelector('.what').textContent, cls: sec.className, line: sec.querySelector('h2').textContent };
   });
-  const n = stops.length, GAP = 1400, mod = (a, b) => ((a % b) + b) % b;
-  // 朝・昼・夕方・夜の色と、太陽・月・雲・星の見え方
-  const KEYS = ['--s1', '--s2', '--far', '--mid', '--tree', '--gnd', '--gnd2', '--snow'];
-  const SKY = [
-    ['86bfe6', 'fde0c0', 'a7c0cf', '8db397', '6b9a78', 'a9c884', '8bb069', 'fdfbf8'],
-    ['3f9bdb', 'd3edf8', '8fb3c9', '74ab7e', '4f8f62', '93c26c', '75a552', 'f7fbfd'],
-    ['5a5aa0', 'ffa873', '8a6c94', '6d6275', '4d4a5c', '7c6a68', '63545a', 'e6c3c4'],
-    ['0d1536', '33427a', '202b55', '18224a', '121a38', '1b2746', '2a3a63', '4c5a92'],
-  ].map((row) => row.map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))));
-  const LIGHT = [ // 太陽 x, y, 濃さ／月の濃さ／星／雲
-    [150, 232, 1, 0, 0, .85], [530, 92, 1, 0, 0, .9], [610, 296, 1, 0, .15, .4], [610, 520, 0, 1, .9, .05],
-  ];
-  const view = $('#view'), sway = $('#sway');
-  const layer = { far: [$('.far'), .12, 1600], mid: [$('.mid'), .45, 1400], ground: [$('.ground'), 1, 350], fore: [$('.fore'), 2, 1400] };
-  let pos = -.8, goal = 0, raf = 0, timer = 0;
+  const n = stops.length, at = (i) => stops[((i % n) + n) % n], TUNNEL = 2.2; // トンネルの長さ（窓いくつ分か）
+  const track = $('.track'), tunnel = $('.tunnel'); let [now, next] = document.querySelectorAll('.scene');
+  let goal = 0, turn = 0, anim = null, land, timer = 0, auto = false; // land は、走っている列車をすぐ着かせる
 
-  function draw(speed = 0, t = 0) {
-    for (const [el, f, w] of Object.values(layer)) el.setAttribute('transform', `translate(${-mod(pos * GAP * f + (f === .12 ? 250 : 0), w)} 0)`);
-    stops.forEach(({ pic }, i) => {
-      const d = mod(i - pos + n / 2, n) - n / 2;
-      pic.style.display = Math.abs(d) < 1 ? '' : 'none';
-      pic.setAttribute('transform', `translate(${400 + d * GAP} 400)`);
-    });
-    const a = Math.floor(pos), k = pos - a, from = stops[mod(a, n)].time, to = stops[mod(a + 1, n)].time;
-    const time = mod(from + (to < from ? to + 4 - from : to - from) * k, 4), i = Math.floor(time), m = time - i, j = (i + 1) % 4;
-    KEYS.forEach((key, c) => view.style.setProperty(key, `rgb(${SKY[i][c].map((v, x) => Math.round(v + (SKY[j][c][x] - v) * m))})`));
-    const L = LIGHT[i].map((v, x) => v + (LIGHT[j][x] - v) * m);
-    $('#sun').setAttribute('transform', `translate(${L[0]} ${L[1]})`); $('#sun').style.opacity = L[2];
-    $('#moon').setAttribute('transform', 'translate(96 88)'); $('#moon').style.opacity = L[3];
-    $('#stars').style.opacity = L[4]; $('#clouds').style.opacity = L[5];
-    $('#clouds').setAttribute('transform', `translate(${Math.sin(pos) * 60} 0)`);
-    sway.setAttribute('transform', `translate(0 ${Math.sin(t / 55) * speed * 2})`);
+  const load = (img, i) => { const { pic } = at(i); img.srcset = `img/${pic}-800.avif 800w, img/${pic}-1536.avif 1536w`; img.src = `img/${pic}-800.avif`; };
+  // 絵の用意ができるまで待つ。回線が遅いときは 1.5 秒で走り出す
+  function ready(scene, i) {
+    const img = scene.firstElementChild;
+    if (scene.dataset.at !== at(i).pic) { scene.dataset.at = at(i).pic; load(img, i); }
+    return Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
   }
   // 名前・説明・行き先は、いつも同時に替える
   function board() {
-    const s = stops[mod(goal, n)], p = stops[mod(goal - 1, n)], q = stops[mod(goal + 1, n)];
+    const s = at(goal), p = at(goal - 1), q = at(goal + 1);
     $('.sign').className = 'sign ' + s.cls;
     $('#line').textContent = s.line; $('#eki').textContent = s.name; $('#eki').style.setProperty('--n', s.name.length); $('#msg').textContent = s.what; $('#open').href = s.url;
     stops.forEach((x) => { x.li.classList.toggle('here', x === s); });
     $('#prev span').textContent = p.name; $('#next span').textContent = q.name;
     $('#prev').setAttribute('aria-label', `前の駅 ${p.name}`); $('#next').setAttribute('aria-label', `次の駅 ${q.name}`);
+    $('#state').textContent = 'まもなく'; now.classList.remove('on');
   }
-  function arrive() { pos = goal; draw(); $('#state').textContent = '停車中'; stops[mod(goal, n)].pic.classList.add('on'); clearTimeout(timer); if (auto) timer = setTimeout(() => go(goal + 1), 8000); }
-  function go(to, ms = 2300, ease = (k) => (k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2)) {
-    clearTimeout(timer); cancelAnimationFrame(raf); goal = to; board(); $('#state').textContent = 'まもなく';
-    stops.forEach((s) => s.pic.classList.remove('on'));
-    if (still.matches) return arrive();
-    const from = pos; let t0;
-    raf = requestAnimationFrame(function step(t) {
-      t0 ??= t; const k = Math.min(1, (t - t0) / ms), before = pos;
-      pos = from + (goal - from) * ease(k); draw(Math.min(1, Math.abs(pos - before) * 40), t);
-      k < 1 ? raf = requestAnimationFrame(step) : arrive();
-    });
+  const rest = () => { anim?.cancel(); anim = null; tunnel.hidden = true; };
+  // 着いた絵を窓の位置に置き直す
+  function swap() { [now, next] = [next, now]; now.style.left = 0; now.hidden = false; next.hidden = true; rest(); }
+  function run(from, to, ms, easing, done) {
+    land = done; anim = track.animate({ transform: [from, to] }, { duration: ms, easing, fill: 'forwards' });
+    anim.onfinish = () => { done(); stop(); };
   }
-  let auto = false; const btn = $('.auto');
+  function stop() {
+    $('#state').textContent = '停車中'; now.classList.add('on');
+    for (const i of [goal + 1, goal - 1]) { const img = new Image(); img.fetchPriority = 'low'; img.sizes = now.firstElementChild.sizes; load(img, i); }
+    clearTimeout(timer); if (auto) timer = setTimeout(() => go(goal + 1), 8000);
+  }
+  async function go(to) {
+    const my = ++turn, dir = to < goal ? -1 : 1;
+    clearTimeout(timer); if (anim) land();
+    goal = to; board(); await ready(next, goal); if (my !== turn) return;
+    if (still.matches) { swap(); return stop(); }
+    const far = dir * (1 + TUNNEL) * 100;
+    tunnel.style.left = `${dir > 0 ? 100 : -TUNNEL * 100}%`; next.style.left = `${far}%`; next.hidden = tunnel.hidden = false;
+    track.style.transform = ''; run('none', `translateX(${-far}%)`, 2300, 'cubic-bezier(.65, 0, .2, 1)', swap);
+  }
+  const btn = $('.auto');
   const setAuto = (v) => { auto = v; btn.setAttribute('aria-pressed', v); clearTimeout(timer); if (v) go(goal + 1); };
   btn.onclick = () => setAuto(!auto);
   $('#next').onclick = () => go(goal + 1); $('#prev').onclick = () => go(goal - 1);
-  let x0 = null; const win = $('.window');
-  win.addEventListener('pointerdown', (e) => { x0 = e.target.closest('button') ? null : e.clientX; });
+  let x0 = null;
+  $('.window').addEventListener('pointerdown', (e) => { x0 = e.clientX; });
   addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(goal + (e.clientX < x0 ? 1 : -1)); x0 = null; });
   document.addEventListener('visibilitychange', () => { if (auto) document.hidden ? clearTimeout(timer) : go(goal + 1); });
   for (const el of [btn, $('#prev'), $('#next')]) el.hidden = false;
   if (still.matches) btn.hidden = true;
   // 作品から戻ってきたら、降りた駅から
-  const saved = stops.findIndex((s) => s.pic.id === sessionStorage.getItem('eki')); if (saved > 0) { goal = saved; pos = saved - .8; }
-  $('#open').addEventListener('click', () => sessionStorage.setItem('eki', stops[mod(goal, n)].pic.id));
-  draw(); go(goal, 2600, (k) => 1 - (1 - k) ** 3);
+  goal = Math.max(0, stops.findIndex((s) => s.pic === sessionStorage.getItem('eki')));
+  $('#open').addEventListener('click', () => sessionStorage.setItem('eki', at(goal).pic));
+  // はじめは、トンネルを出て駅に着くところから
+  board();
+  if (!still.matches) { tunnel.style.left = `${-TUNNEL * 100}%`; tunnel.hidden = false; track.style.transform = 'translateX(100%)'; }
+  ready(now, goal).then(() => {
+    track.style.transform = ''; if (turn) return; // もう次の駅が選ばれている
+    if (still.matches) return stop();
+    run('translateX(100%)', 'none', 1500, 'cubic-bezier(.15, .6, .2, 1)', rest);
+  });
 })();
 </script>
 </body>
