@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-mode="life">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,34 +12,45 @@
 <meta name="theme-color" content="#14161b" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="torifo の作品一覧">
-<meta property="og:description" content="車窓を作品が流れていく、作品めぐりの列車。気になる駅で降りると、その作品が開きます。">
+<meta property="og:description" content="列車・図鑑・絵はがき・映画館。4 つのテーマで、作品を絵でめぐる一覧です。">
 <meta property="og:url" content="https://torifo.github.io/">
 <meta property="og:image" content="https://torifo.github.io/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='28' height='22' rx='7' fill='%231f7a5c'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='%23bfe3f5'/%3E%3Cpath d='M6 21l7-7 5 5 3-3 5 5v2H6z' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+  // 作品から戻ってきたとき（eki）と、#learn などで開いたときは、描く前にそのテーマを当てる
+  try { const m = (sessionStorage.getItem('eki') || location.hash.slice(1)).split('/')[0]; if (/^(learn|make|play)$/.test(m)) document.documentElement.dataset.mode = m; } catch {}
+</script>
 <style>
-  :root { color-scheme: light dark; --bg: #f3efe6; --ink: #23211d; --sub: #5a5449; --line: #d6cebd; --wall: #cbc4b5; --edge: #a79e8c; }
+  /* テーマが替わるとき、頁の色をなめらかに移す */
+  @property --bg { syntax: "<color>"; inherits: true; initial-value: #f3efe6; }
+  @property --ink { syntax: "<color>"; inherits: true; initial-value: #23211d; }
+  @property --sub { syntax: "<color>"; inherits: true; initial-value: #5a5449; }
+  @property --line { syntax: "<color>"; inherits: true; initial-value: #d6cebd; }
+  :root { color-scheme: light dark; --bg: #f3efe6; --ink: #23211d; --sub: #5a5449; --line: #d6cebd; --wall: #cbc4b5; --edge: #a79e8c; --board: #fbfaf5; --bink: #23211d; --bsub: #5a5449; --press: #ebe7db; --onc: #fff; --mincho: "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif CJK JP", "Yu Mincho", serif; }
   .play { --c: #c4392b; --s: #c4392b; } .life { --c: #1f7a5c; --s: #1f7a5c; } .learn { --c: #1d6aa8; --s: #1d6aa8; } .make { --c: #96590f; --s: #96590f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #14161b; --ink: #ece8df; --sub: #b4ad9f; --line: #363a43; --wall: #39404b; --edge: #525b69; }
+    :root { --bg: #14161b; --ink: #ece8df; --sub: #b4ad9f; --line: #363a43; --wall: #39404b; --edge: #525b69; --onc: #17131a; }
     .play { --c: #ff8b7b; } .life { --c: #6fd0a8; } .learn { --c: #7fbcf2; } .make { --c: #e9b35e; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.7 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font: 1rem/1.7 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
   .wrap { max-width: 78rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2rem) 2.5rem; }
   .skip { position: absolute; left: 1rem; top: -4rem; z-index: 2; padding: .6rem 1rem; border-radius: 8px; background: var(--ink); color: var(--bg); } .skip:focus { top: .5rem; }
-  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem); line-height: 1.35; }
-  .lead { margin: .35rem 0 1rem; color: var(--sub); }
+  h1 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem); line-height: 1.35; }
+  .lead { margin: .2rem 0 .7rem; color: var(--sub); }
 
   /* 車窓。絵は 1 駅 1 枚の版画。駅と駅のあいだは、トンネルでつなぐ */
-  .window { position: relative; aspect-ratio: 16 / 10.3; overflow: hidden; border: clamp(6px, 1vw, 10px) solid var(--wall); border-bottom-width: clamp(10px, 1.6vw, 16px); border-radius: clamp(14px, 1.9vw, 22px); box-shadow: 0 0 0 1px var(--edge), 0 8px 22px rgb(30 24 10 / .16); background: #182038; touch-action: pan-y; }
+  .window { container-type: inline-size; position: relative; aspect-ratio: 16 / 10.3; overflow: hidden; border: clamp(6px, 1vw, 10px) solid var(--wall); border-bottom-width: clamp(10px, 1.6vw, 16px); border-radius: clamp(14px, 1.9vw, 22px); box-shadow: 0 0 0 1px var(--edge), 0 8px 22px rgb(30 24 10 / .16); background: #182038; touch-action: pan-y; }
   .window::after { content: ""; position: absolute; inset: 0; border-radius: clamp(7px, .9vw, 12px); box-shadow: inset 0 0 0 2px rgb(18 22 34 / .7), inset 0 7px 9px -5px rgb(10 12 24 / .5); pointer-events: none; }
   .track, .scene { position: absolute; inset: 0; }
+  .track { isolation: isolate; }
   .scene { width: 100%; }
+  .wait .scene { opacity: 0; }
   .scene img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
   .tunnel { position: absolute; inset-block: 0; width: 220%; background: linear-gradient(90deg, #5a6484 0 .9%, #2a3452 .9% 1.4%, transparent 1.4% 98.6%, #2a3452 98.6% 99.1%, #5a6484 99.1%), radial-gradient(closest-side, #ffe2a6, #ffce7a 45%, transparent) 0 27% / 20% 3.2% repeat-x, linear-gradient(#0f1528 0 8%, #1b2542 8% 9.5%, #141c34 9.5% 24%, #1d2847 38%, #141c34 60% 82%, #0c1122 82%); }
   /* 停車中は、絵に描いてある灯りが、しずかに 3 回だけ明るくなる */
@@ -54,53 +65,59 @@
   [data-at="flitelet"] .glow { --l: #ff4a2c; } [data-at="hanabi"] .glow { --l: #f0672a; }
   [data-at="room"] .glow, [data-at="dialect"] .glow, [data-at="solid"] .glow { display: none; }
   /* 駅名標。夜の駅で光っている看板なので、暗い画面でも明るいまま */
-  .sign { container-type: inline-size; margin-top: .75rem; border-radius: 12px; background: #fbfaf5; color: #23211d; box-shadow: 0 0 0 1px var(--edge), 0 6px 18px rgb(30 24 10 / .12); overflow: hidden; }
-  .head { display: flex; align-items: center; gap: .9rem; min-height: 2.875rem; padding: .25rem .35rem 0 1rem; font-size: .875rem; font-weight: 600; color: #5a5449; }
+  .sign { container-type: inline-size; margin-top: .75rem; border-radius: 12px; background: var(--board); color: var(--bink); box-shadow: 0 0 0 1px var(--edge), 0 6px 18px rgb(30 24 10 / .12); overflow: hidden; }
+  .head { display: flex; align-items: center; gap: .9rem; min-height: 2.875rem; padding: .25rem .35rem 0 1rem; font-size: .875rem; font-weight: 600; color: var(--bsub); }
   .head b { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; color: var(--s); }
   .head b::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: var(--s); }
-  .auto { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.875rem; margin-left: auto; padding: 0 .7rem; border: 0; border-radius: 8px; background: none; color: #23211d; font-family: inherit; font-size: .875rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+  .auto { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.875rem; margin-left: auto; padding: 0 .7rem; border: 0; border-radius: 8px; background: none; color: inherit; font-family: inherit; font-size: .875rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
   .auto svg { width: 13px; height: 13px; fill: var(--s); }
   .auto[aria-pressed="false"] .stop, .auto[aria-pressed="true"] .run { display: none; }
-  .auto[aria-pressed="true"] { background: #ebe7db; }
+  .auto[aria-pressed="true"] { background: var(--press); }
+  .auto { color: var(--bink); }
   .board { padding: 0 1rem .7rem; text-align: center; }
   .board p { margin: 0; }
   /* 長い駅名は、1 行に収まる大きさまで縮める（--n は文字数） */
   .board .eki { font-size: min(clamp(1.625rem, 1.1rem + 2.2vw, 2.375rem), calc((100cqw - 2rem) / var(--n) * 1.4)); font-weight: 700; line-height: 3.1rem; height: 3.1rem; letter-spacing: .02em; white-space: nowrap; }
-  .board .msg { min-height: 1.7em; color: #4b463c; font-size: .9375rem; }
+  .board .msg { min-height: 1.7em; color: var(--bsub); font-size: .9375rem; }
   .band { position: relative; display: flex; justify-content: space-between; padding: .9rem .35rem 0; }
   .band::before { content: ""; position: absolute; inset: 0 0 auto; height: .625rem; background: var(--s); transition: background-color .4s; }
-  .band::after { content: ""; position: absolute; left: 50%; top: -.3125rem; width: 1.25rem; height: 1.25rem; margin-left: -.625rem; border: 4px solid var(--s); border-radius: 4px; background: #fbfaf5; transition: border-color .4s; }
-  .band button { display: flex; align-items: center; gap: .5rem; max-width: 52%; min-height: 2.875rem; padding: .3rem .65rem; border: 0; border-radius: 8px; background: none; color: #23211d; font: inherit; font-size: .875rem; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color .15s; }
+  .band::after { content: ""; position: absolute; left: 50%; top: -.3125rem; width: 1.25rem; height: 1.25rem; margin-left: -.625rem; border: 4px solid var(--s); border-radius: 50%; background: var(--board); transition: border-color .4s; }
+  .band button { display: flex; align-items: center; gap: .5rem; max-width: 52%; min-height: 2.875rem; padding: .3rem .65rem; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: .875rem; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color .15s; }
   .band button svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--s); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: translate .2s; }
-  .band button:active { background: #ebe7db; }
+  .band button:active { background: var(--press); }
   #next { margin-left: auto; justify-content: flex-end; text-align: right; }
   .exit { margin: 0; padding: .3rem .8rem .8rem; text-align: center; }
-  .open { display: inline-flex; align-items: center; justify-content: center; min-width: min(100%, 18rem); min-height: 2.875rem; padding: 0 1.4rem; border-radius: 8px; background: var(--s); color: #fff; font-weight: 600; text-decoration: none; transition: background-color .4s, scale .15s; }
+  .open { display: inline-flex; align-items: center; justify-content: center; min-width: min(100%, 18rem); min-height: 2.875rem; padding: 0 1.4rem; border-radius: 8px; background: var(--btn, var(--s)); color: var(--btnink, #fff); font-weight: 600; text-decoration: none; transition: background-color .4s, scale .15s; }
   .open:active { scale: .98; }
+
+  @container (min-width: 34rem) {
+    .board { margin-top: -.4rem; padding-bottom: .5rem; } .band { padding-top: 1.25rem; } .band::after { top: -.1875rem; width: 1rem; height: 1rem; margin-left: -.5rem; border-width: 3px; }
+    .band button { max-width: calc(50% - 6.4rem); gap: .35rem; padding-inline: .45rem; font-size: .8125rem; }
+    .exit { margin-top: -2.875rem; padding: 0 0 .7rem; pointer-events: none; } .open { min-width: 12rem; pointer-events: auto; }
+  }
 
   /* 停車駅の一覧 */
   .lines { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: 1.5rem; }
   .lines a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.875rem; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); color: inherit; font-size: .875rem; font-weight: 600; text-decoration: none; transition: background-color .15s; }
+  .lines [aria-current] { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 2px var(--c); }
   .lines a::before { content: ""; width: .95rem; height: .4rem; border-radius: 99px; background: var(--c); }
-  .legend { margin: .6rem 0 0; color: var(--sub); font-size: .875rem; }
-  .legend i { display: inline-block; width: 18px; height: 18px; margin: 0 .1rem; border: 3px solid var(--sub); border-radius: 50%; background: radial-gradient(var(--sub) 38%, var(--bg) 46%); vertical-align: -.25em; }
   section { margin-top: 1.5rem; scroll-margin-top: .5rem; }
   h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; font-size: 1.125rem; line-height: 1.5; }
   h2::before { content: ""; width: 1.75rem; height: .5rem; border-radius: 99px; background: var(--c); }
   ul { list-style: none; margin: 0; padding: 0; }
   li { position: relative; }
-  li::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 4px; background: var(--c); }
-  li:first-child::before { top: 1.45rem; border-radius: 2px 2px 0 0; } li:last-child::before { bottom: calc(100% - 1.45rem); }
+  .life li::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  .life li:first-child::before { top: 1.45rem; border-radius: 2px 2px 0 0; } .life li:last-child::before { bottom: calc(100% - 1.45rem); }
   li a { position: relative; display: block; min-height: 2.875rem; padding: .5rem .6rem .5rem 2.6rem; border-radius: 10px; color: inherit; text-decoration: none; transition: background-color .15s; }
   li a::before { content: ""; position: absolute; left: 7px; top: calc(.85rem + 2px); width: 14px; height: 14px; border: 3px solid var(--c); border-radius: 50%; background: var(--bg); transition: background-color .15s, scale .2s; }
   li[data-pic] a::before { left: 5px; top: .85rem; width: 18px; height: 18px; background: radial-gradient(var(--c) 38%, var(--bg) 46%); }
-  .here a { background: color-mix(in srgb, var(--c) 13%, transparent); } li.here a::before { background: var(--c); scale: 1.2; }
+  .here a { background: color-mix(in srgb, var(--c) 13%, transparent); } .life .here a::before { background: var(--c); scale: 1.2; }
   li a:active, li a:focus-visible { background: color-mix(in srgb, var(--c) 11%, transparent); }
-  li a:active::before, li a:focus-visible::before { background: var(--c); scale: 1.2; }
+  .life li a:active::before, .life li a:focus-visible::before { background: var(--c); scale: 1.2; }
   @media (hover: hover) {
-    .auto:hover, .band button:hover { background: #ebe7db; } .lines a:hover { background: color-mix(in srgb, var(--c) 11%, transparent); } .open:hover { scale: 1.03; }
+    .auto:hover, .band button:hover { background: var(--press); } .lines a:hover { background: color-mix(in srgb, var(--c) 11%, transparent); } .open:hover { scale: 1.03; }
     #prev:hover svg { translate: -3px 0; } #next:hover svg { translate: 3px 0; }
-    li a:hover { background: color-mix(in srgb, var(--c) 11%, transparent); } li a:hover::before { background: var(--c); scale: 1.2; }
+    li a:hover { background: color-mix(in srgb, var(--c) 11%, transparent); } .life li a:hover::before { background: var(--c); scale: 1.2; }
   }
   .name { display: block; font-weight: 600; line-height: 1.5; }
   .what { display: block; color: var(--sub); font-size: .9375rem; line-height: 1.55; }
@@ -110,23 +127,113 @@
   footer a { display: inline-flex; align-items: center; min-height: 2.875rem; color: inherit; text-underline-offset: .25em; }
   footer p { margin: .25rem 0 0; }
 
-  @media (min-width: 62rem) {
-    main { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 0 3rem; align-items: start; }
-    .ride { position: sticky; top: 1.5rem; }
-    .lines { margin-top: .4rem; }
+  @media (min-width: 34.01rem) {
+    .ride { --rest: 22.5rem; } .window { width: min(100%, max(20rem, (100svh - var(--rest)) * 1.553)); margin-inline: auto; }
   }
+  @media (min-width: 62rem) {
+    .wrap { padding-top: 1.25rem; }
+    main { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 0 3rem; align-items: start; }
+    .ride { --rest: 25.6rem; position: sticky; top: 1.25rem; }
+    .lines { margin-top: 0; }
+  }
+  @media (min-width: 71rem) { .ride { --rest: 21.1rem; } }
+  @media (min-width: 62rem) and (max-width: 70.99rem) { .lines { grid-template-columns: 1fr 1fr; } }
   /* 幅 320px では、読点までが 1 行に入らず「、」が行の頭に来るため、ふつうの折り返しに戻す */
   @media (max-width: 21rem) { .what { word-break: normal; } }
   @media (max-width: 34rem) {
-    .wrap { padding-top: 1rem; } .lead { margin-bottom: .8rem; } .board { padding-bottom: .5rem; } .exit { padding-top: .15rem; }
+    .wrap { padding-top: .75rem; } h1 { line-height: 1.3; }
+    .lead { margin: 0; font-size: clamp(.8125rem, (100vw - 2rem) / 24.7, 1rem); line-height: 1.5; } .window { margin-top: .5rem; } .sign { margin-top: .6rem; } .board { padding-bottom: .5rem; } .exit { padding-top: .15rem; }
     .board .msg { min-height: 3.4em; }
     .open { min-width: 100%; } .lines { grid-template-columns: 1fr 1fr; }
   }
 
+  /* ここから、分類ごとのテーマ。頁の色と左の絵まわりは :root[data-mode]、一覧の見た目は分類ごとに決めておく（替わっても行が動かない） */
+  section { counter-reset: no; } li { counter-increment: no; }
+  .curtain { display: none; }
+  :root:not([data-mode="life"]) .band::after { display: none; }
+
+  /* 調べる・学ぶ＝図鑑。見開きの頁をめくる */
+  :root[data-mode="learn"] {
+    --bg: #dfe7ec; --ink: #1a2630; --sub: #485863; --line: #b6c4ce; --edge: #b6c4ce; --board: #fdfbf3; --bink: #1f2529; --bsub: #525c63; --press: #e6ecee; --paper: #fbf7ea; --p: clamp(8px, 1.4vw, 15px);
+    .window { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; isolation: isolate; perspective: 240cqw; }
+    .window::after { inset: -1px calc(2% - 7px) 1px; z-index: -1; border-radius: 5px; background: linear-gradient(90deg, transparent 49%, #123652 49% 51%, transparent 51%), #1f527f; box-shadow: 0 9px 20px rgb(15 35 50 / .3); } .window.wait::after { opacity: 0; }
+    .track { inset: 4px 2% 10px; isolation: auto; transform-style: preserve-3d; }
+    .scene { border: var(--p) solid var(--paper); background: var(--paper); box-shadow: 0 2px 0 #d8cfb8, 0 3px 0 #f6f0df, 0 5px 0 #d8cfb8; }
+    /* 頁のまん中の、綴じ目の影 */
+    .scene::after { content: ""; position: absolute; inset: calc(var(--p) * -1) 0; background: linear-gradient(90deg, transparent 45%, rgb(30 22 8 / .07) 48.5%, rgb(30 22 8 / .28) 50%, rgb(30 22 8 / .07) 51%, transparent 53.5%); }
+    .sign { border-radius: 3px; box-shadow: 0 1px 2px rgb(15 35 50 / .3), 0 6px 16px rgb(15 35 50 / .16); } .eki { font-family: var(--mincho); }
+    .head { background: linear-gradient(#d98a80, #d98a80) 0 calc(100% - 3px) / 100% 1px no-repeat; } .head b { padding: .05rem .6rem; border-radius: 2px; background: var(--s); color: #fff; } .head b::before { content: none; } .board p { translate: 0 .15rem; }
+    .band::before { inset-inline: 1rem; height: 1px; background: #b9cbd8; }
+  }
+  .leaf { position: absolute; inset-block: 0; width: 50%; transform-style: preserve-3d; z-index: 3; }
+  .leaf b { position: absolute; inset: 0; border: var(--p) solid var(--paper); background-size: 100% 100%, 200% 100%; background-clip: padding-box; background-color: var(--paper); backface-visibility: hidden; }
+  .leaf .l { border-right: 0; } .leaf .r { border-left: 0; } .leaf b + b { transform: rotateY(180deg); }
+  .leaf .cover { display: grid; place-items: center; border: 0; border-radius: 0 6px 6px 0; background: linear-gradient(90deg, #123652 5%, transparent 5.5%), #1f527f; box-shadow: inset 0 0 0 1.6cqw #1f527f, inset 0 0 0 1.9cqw #d9b569; color: #ecd39a; font: 600 8cqw/1 var(--mincho); letter-spacing: .3em; text-indent: .3em; }
+  .learn {
+    h2::before { width: 1rem; height: 1.6rem; border-radius: 3px 0 0 3px; box-shadow: 4px 0 0 color-mix(in srgb, var(--c) 35%, transparent); }
+    li + li { border-top: 1px dotted color-mix(in srgb, var(--sub) 60%, transparent); }
+    li a { padding-left: 3.9rem; border-radius: 4px; }
+    li a::before, li[data-pic] a::before { content: "p." counter(no); content: "p." counter(no) / ""; left: .5rem; top: .7rem; width: 2.75rem; height: 1.4rem; border: 0; border-radius: 3px; background: none; color: var(--sub); font: 600 .9375rem/1.4rem var(--mincho); text-align: center; }
+    li[data-pic] a::before { background: var(--c); color: var(--onc); }
+  }
+  .lines .learn::before { width: .7rem; height: 1.15rem; border-radius: 3px 0 0 3px; box-shadow: 3px 0 0 color-mix(in srgb, var(--c) 35%, transparent); }
+
+  /* 書く・作る＝絵はがき。重ねた束を、1 枚ずつめくる */
+  :root[data-mode="make"] {
+    --bg: #e9dfca; --ink: #33281f; --sub: #63543f; --line: #cbbb9a; --board: #fdfaf2; --edge: #cbbb9a; --press: #f0e7d3;
+    .window { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+    .window::after { inset: 0; z-index: -1; border-radius: 0; rotate: 1.5deg; background: #f4ecda; box-shadow: 0 1px 2px rgb(60 40 15 / .3), 0 6px 14px rgb(60 40 15 / .16); } .window { isolation: isolate; }
+    .scene { border: clamp(8px, 1.25vw, 13px) solid #fdfaf2; background: #fdfaf2; box-shadow: 0 1px 2px rgb(60 40 15 / .34), 0 9px 20px rgb(60 40 15 / .22); rotate: -.6deg; }
+    .sign { --btn: #ad3727; border-radius: 3px; box-shadow: 0 1px 2px rgb(60 40 15 / .3), 0 6px 16px rgb(60 40 15 / .16); } .eki { font-family: var(--mincho); } .board { position: relative; } .board p { position: relative; }
+    .band::before { height: .5rem; background: repeating-linear-gradient(-55deg, #ad3727 0 11px, transparent 11px 20px, #2f5d94 20px 31px, transparent 31px 40px); }
+    @container (min-width: 34rem) { .board::before { content: "TORIFO"; position: absolute; right: .4rem; top: -.35rem; width: 4.5rem; height: 4.5rem; border: 3px double #6d5a6b; border-radius: 50%; background: linear-gradient(#6d5a6b, #6d5a6b) 0 34% / 100% 1px no-repeat, linear-gradient(#6d5a6b, #6d5a6b) 0 66% / 100% 1px no-repeat; color: #6d5a6b; font: 700 .6875rem/4.1rem "Helvetica Neue", Arial, sans-serif; letter-spacing: .06em; rotate: -14deg; opacity: 0; } }
+    .sign.on .board::before { opacity: .62; }
+  }
+  /* 切手：まわりの点々が、目打ち。絵のある作品は、その絵の切手 */
+  .make {
+    h2::before, li a::before, li[data-pic] a::before { flex: none; width: 24px; height: 30px; border: 0; border-radius: 0; background: var(--pic, linear-gradient(var(--c), var(--c))) center / calc(100% - 8px) calc(100% - 8px) no-repeat, linear-gradient(#fdfaf2, #fdfaf2) center / calc(100% - 3px) calc(100% - 3px) no-repeat, radial-gradient(circle, #fdfaf2 1.9px, transparent 2.2px) 0 0 / 6px 6px; filter: drop-shadow(0 1px 1px rgb(60 40 15 / .35)); }
+    li a { padding-left: 4.1rem; border-radius: 0; } li + li { border-top: 1px dashed color-mix(in srgb, var(--sub) 45%, transparent); }
+    li a::before, li[data-pic] a::before { content: counter(no); content: counter(no) / ""; left: 6px; top: .6rem; width: 48px; height: 36px; color: var(--onc); font: 700 .875rem/36px "Helvetica Neue", Arial, sans-serif; text-align: center; }
+    li[data-pic] a::before { content: ""; }
+  }
+  .lines .make::before { width: .95rem; height: 1.2rem; border: 2px dotted var(--bg); border-radius: 0; }
+
+  /* 遊ぶ＝映画館。いつも暗い場内。スクリーンと半券 */
+  :root[data-mode="play"] {
+    color-scheme: dark; --bg: #0f0d11; --ink: #f1eadc; --sub: #b5ab9b; --line: #3b3540; --wall: #050406; --edge: #2a2530; --board: #f4ebd7; --bink: #241d18; --bsub: #5f5344; --press: #e6d9bd; --onc: #17131a;
+    .play { --c: #ff8b7b; } .life { --c: #6fd0a8; } .learn { --c: #7fbcf2; } .make { --c: #e9b35e; }
+    .window { border-radius: 3px; box-shadow: 0 0 0 1px var(--edge), 0 0 clamp(2rem, 6vw, 5.5rem) color-mix(in srgb, var(--g, #888) 42%, transparent); transition: box-shadow .8s; background: #000; } .window::after { content: none; }
+    .curtain { position: absolute; inset-block: 0; left: 0; display: block; width: 51%; transform: translateX(-101%); background: linear-gradient(transparent 92.5%, #d3a451 92.5% 93.6%, #5a0f18 93.6% 94.6%, #d3a451 94.6% 95.2%, #4a0c14 95.2%), repeating-linear-gradient(90deg, #4d0c15 0, #8f1f2b 3.4%, #b0323e 5%, #7c1722 7.4%, #4d0c15 10%); }
+    .curtain.right { left: auto; right: 0; transform: translateX(101%); }
+    .wait .curtain { transform: none; }
+    .sign { --s: #b23023; --btn: #9b2631; border-radius: 5px; box-shadow: none; } .eki { font-family: var(--mincho); }
+    .head b::before { border-radius: 1px; width: .55rem; height: .95rem; }
+    .band::before { inset: .1rem 1.1rem auto; height: 0; border-top: 2px dashed #b5a27c; background: none; }
+    .sign .band::after { display: block; inset: -.45rem 0 auto; width: auto; height: 1.1rem; margin: 0; border: 0; border-radius: 0; background: radial-gradient(circle at 0 50%, var(--bg) .5rem, transparent .54rem), radial-gradient(circle at 100% 50%, var(--bg) .5rem, transparent .54rem); }
+  }
+  .play {
+    h2::before { content: "SCREEN"; content: "SCREEN" / ""; width: auto; height: auto; padding: .05rem .5rem; border: 1px solid var(--c); border-radius: 2px; background: none; color: var(--c); font-size: .75rem; letter-spacing: .06em; }
+    li::before { content: ""; position: absolute; left: 0; inset-block: 0; width: 2.4rem; background: repeating-linear-gradient(transparent 0 4px, var(--bg) 4px 9px, transparent 9px 12px) 3px 0 / 4px 100% no-repeat, repeating-linear-gradient(transparent 0 4px, var(--bg) 4px 9px, transparent 9px 12px) calc(100% - 3px) 0 / 4px 100% no-repeat, #2a252e; }
+    li a::before, li[data-pic] a::before { content: counter(no, decimal-leading-zero); content: counter(no, decimal-leading-zero) / ""; left: 9px; top: .7rem; width: 20px; height: 24px; border: 0; border-radius: 2px; background: #4b4451; color: #f1eadc; font: 700 .6875rem/24px "Helvetica Neue", Arial, sans-serif; text-align: center; }
+    li[data-pic] a::before { background: var(--c); color: var(--onc); } li.here a::before { background: #fff; color: #17131a; box-shadow: 0 0 12px var(--c); }
+    li a { padding-left: 3.2rem; border-radius: 4px; }
+  }
+  .lines .play::before { width: .85rem; height: 1.15rem; border: solid color-mix(in srgb, var(--ink) 75%, transparent); border-width: 0 3px; border-radius: 1px; }
+  /* スクリーンの照り返しの色 */
+  [data-now="shikuty"] { --g: #b57a8e; } [data-now="shogi"] { --g: #d98a4e; } [data-now="force"] { --g: #3f6fc0; } [data-now="hanabi"] { --g: #c4583a; }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-mode="learn"] { --bg: #0f1a24; --ink: #e6eef4; --sub: #a3b3bf; --line: #2f404e; --edge: #2f404e; }
+    :root[data-mode="make"] { --bg: #241d17; --ink: #f0e6d3; --sub: #c0b199; --line: #4a3d30; --edge: #4a3d30; }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    [data-mode="make"] .sign.on .board::before { animation: stamp .28s cubic-bezier(.3, 1.5, .6, 1); }
+    :root { transition: --bg .5s, --ink .5s, --sub .5s, --line .5s; }
     .on .glow { animation: glow 3.2s ease-in-out 3; }
     .on[data-at="flitelet"] .glow { animation: glow 1.4s ease-in-out 6; }
   }
+  @keyframes stamp { from { opacity: 0; scale: 1.7; } }
   @keyframes glow { 50% { opacity: .8; } }
 </style>
 </head>
@@ -143,9 +250,10 @@
       <div class="scene" hidden><img sizes="(min-width: 62rem) 44rem, 100vw" width="1536" height="960" alt="" draggable="false"><i class="glow"></i></div>
       <div class="tunnel" hidden></div>
     </div>
+    <i class="curtain"></i><i class="curtain right"></i>
   </div>
   <div class="sign life">
-    <div class="head"><b id="line">旅と暮らし</b><span id="state">停車中</span><button class="auto" type="button" aria-pressed="false" hidden><svg class="run" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l9.5 6L3 13z"/></svg><svg class="stop" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.6v12H2zM8.4 1H12v12H8.4z"/></svg>自動でめぐる</button></div>
+    <div class="head"><b id="line">旅と暮らし</b><span id="state">停車中</span><button class="auto" type="button" aria-pressed="false" hidden><svg class="run" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l9.5 6L3 13z"/></svg><svg class="stop" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.6v12H2zM8.4 1H12v12H8.4z"/></svg><span>自動でめぐる</span></button></div>
     <div class="board" aria-live="polite"><p class="eki" id="eki" style="--n:7">フライトレット</p><p class="msg" id="msg">飛行機の旅の準備と記録を、1&nbsp;冊に。通信のない機内でも。</p></div>
     <div class="band">
       <button type="button" id="prev" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6"/></svg><span></span></button>
@@ -156,8 +264,7 @@
 </div>
 
 <div class="list">
-  <nav class="lines" aria-label="路線"><a class="life" href="#life">旅と暮らし</a><a class="learn" href="#learn">調べる・学ぶ</a><a class="make" href="#make">書く・作る</a><a class="play" href="#play">遊ぶ</a></nav>
-  <p class="legend">全作品の路線図です。<i></i> は、車窓の列車が停まる駅。</p>
+  <nav class="lines" aria-label="分類"><a class="life" href="#life">旅と暮らし</a><a class="learn" href="#learn">調べる・学ぶ</a><a class="make" href="#make">書く・作る</a><a class="play" href="#play">遊ぶ</a></nav>
   <section class="life" aria-labelledby="life">
     <h2 id="life">旅と暮らし</h2>
     <ul>
@@ -188,8 +295,8 @@
     <h2 id="make">書く・作る</h2>
     <ul>
       <li><a href="https://torifo.github.io/noveditor/"><span class="name">ノヴェディタ</span><span class="what">小説を書くためのエディタ。オフラインでも書けます。</span></a></li>
-      <li data-pic="tate"><a href="https://torifonium.github.io/tatemd/"><span class="name">TATEmd</span><span class="what">Markdown で書いた文が、その場で縦書きに。</span></a></li>
-      <li data-pic="solid"><a href="https://torifo.github.io/ambiguous-3d-studio/"><span class="name">Ambiguous 3D Studio</span><span class="what">正面は星、横はハート。向きで形が変わる立体を作る。</span></a></li>
+      <li data-pic="tate" style="--pic: url(img/tate-160.avif)"><a href="https://torifonium.github.io/tatemd/"><span class="name">TATEmd</span><span class="what">Markdown で書いた文が、その場で縦書きに。</span></a></li>
+      <li data-pic="solid" style="--pic: url(img/solid-160.avif)"><a href="https://torifo.github.io/ambiguous-3d-studio/"><span class="name">Ambiguous 3D Studio</span><span class="what">正面は星、横はハート。向きで形が変わる立体を作る。</span></a></li>
       <li><a href="https://torifo.github.io/design-particle-glyph/"><span class="name">particle-glyph</span><span class="what">好きな文字を、光の粒で組み上げるロゴ。</span></a></li>
       <li><a href="https://bookmarklet-kit.riumu.net/"><span class="name">ブックマークレット集</span><span class="what">見ているページで動く、ブックマークのギャラリー。</span></a></li>
       <li><a href="https://torifo.github.io/portion-flow/"><span class="name">Portion-Flow</span><span class="what">比率を入れて、合計を分ける。ただそれだけの、道具。</span></a></li>
@@ -223,76 +330,174 @@
 </footer>
 </div>
 <script>
-// 車窓の列車。停まる駅は、下の一覧で data-pic の付いた行。順番・名前・説明・行き先も、その行から読む。絵は img/<data-pic>-800.avif と -1536.avif
+// 左の絵は、一覧で data-pic の付いた行を順に見せる。順番・名前・説明・行き先は、その行から読む。絵は img/<data-pic>-800.avif と -1536.avif
+// テーマは分類（section の class）で決まる。自動で進むときと、一覧をスクロールしたときに替わる
 (() => {
-  const $ = (s) => document.querySelector(s), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const stops = [...document.querySelectorAll('[data-pic]')].map((li) => {
+  const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], root = document.documentElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover)');
+  const stops = all('[data-pic]').map((li) => {
     const sec = li.closest('section');
     return { li, pic: li.dataset.pic, url: li.querySelector('a').href, name: li.querySelector('.name').textContent, what: li.querySelector('.what').textContent, cls: sec.className, line: sec.querySelector('h2').textContent };
   });
-  const n = stops.length, at = (i) => stops[((i % n) + n) % n], TUNNEL = 2.2; // トンネルの長さ（窓いくつ分か）
-  const track = $('.track'), tunnel = $('.tunnel'); let [now, next] = document.querySelectorAll('.scene');
-  let goal = 0, turn = 0, anim = null, land, timer = 0, auto = false; // land は、走っている列車をすぐ着かせる
+  const n = stops.length, at = (i) => stops[((i % n) + n) % n], first = (cls) => stops.findIndex((s) => s.cls === cls);
+  // テーマごとの言葉：前と次の呼び名・開く・着いた
+  const WORDS = {
+    life: ['駅', 'ここで降りて開く', '停車中'],
+    learn: ['頁', 'この頁の作品を開く', '開いた頁'],
+    make: ['1 枚', 'この 1 枚を開く', 'できました'],
+    play: ['上映', '入場して開く', '上映中'],
+  };
+  const win = $('.window'), track = $('.track'), tunnel = $('.tunnel'), sign = $('.sign'), curtains = all('.curtain'), btn = $('.auto');
+  let [now, next] = all('.scene'), mode = root.dataset.mode;
+  let goal = 0, turn = 0, land = null, timer = 0, auto = !still.matches, seen = true; // land は、動いている途中のものをすぐ着かせる。seen は、絵が画面に入っているか
 
   const load = (img, i) => { const { pic } = at(i); img.srcset = `img/${pic}-800.avif 800w, img/${pic}-1536.avif 1536w`; img.src = `img/${pic}-800.avif`; };
-  // 絵の用意ができるまで待つ。回線が遅いときは 1.5 秒で走り出す
+  // 絵の用意ができるまで待つ。回線が遅いときは 1.5 秒で動き出す
   function ready(scene, i) {
     const img = scene.firstElementChild;
     if (scene.dataset.at !== at(i).pic) { scene.dataset.at = at(i).pic; load(img, i); }
     return Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
   }
+
+  // 図鑑の頁を 1 枚めくる。表は from の絵の半分（from が無ければ表紙）、裏は to の絵の反対の半分
+  function leaf(from, to, dir, ms) {
+    const el = document.createElement('div'), sides = dir > 0 ? ['r', 'l'] : ['l', 'r'];
+    el.className = 'leaf'; el.style.cssText = dir > 0 ? 'left: 50%; transform-origin: 0 50%' : 'left: 0; transform-origin: 100% 50%';
+    for (const [i, s] of [from, to].entries()) {
+      const face = document.createElement('b'), right = sides[i] === 'r'; face.className = s ? sides[i] : 'cover';
+      if (s) { face.style.backgroundImage = `linear-gradient(${right ? 90 : 270}deg, rgb(30 22 8 / .28), rgb(30 22 8 / .07) 2.5%, transparent 8%), url("${s.firstElementChild.currentSrc}")`; face.style.backgroundPosition = `0 0, ${right ? 100 : 0}% 0`; } else face.textContent = '図鑑';
+      el.append(face);
+    }
+    track.append(el);
+    return el.animate({ transform: ['rotateY(0deg)', `rotateY(${-180 * dir}deg)`] }, { duration: ms, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'both' });
+  }
+  const HALF = { r: 'inset(-20px -20px -20px 50%)', l: 'inset(-20px 50% -20px -20px)' };
+
+  // 次の絵へ替わる動き。動いているアニメーションを返す（dir は、次へ 1・前へ -1）
+  const TUNNEL = 2.2; // トンネルの長さ（窓いくつ分か）
+  const MOVE = {
+    life(dir) {
+      const far = dir * (1 + TUNNEL) * 100;
+      tunnel.style.left = `${dir > 0 ? 100 : -TUNNEL * 100}%`; next.style.left = `${far}%`; tunnel.hidden = false;
+      return [track.animate({ transform: ['none', `translateX(${-far}%)`] }, { duration: 2300, easing: 'cubic-bezier(.65, 0, .2, 1)', fill: 'both' })];
+    },
+    learn(dir) {
+      now.style.zIndex = 1; now.style.clipPath = dir > 0 ? HALF.l : HALF.r;
+      return [leaf(now, next, dir, 1100), next.animate({ filter: ['brightness(.6)', 'none'] }, { duration: 900, fill: 'both' })];
+    },
+    make(dir) {
+      const card = dir > 0 ? now : next, away = { transform: 'translate(-114%, 7%) rotate(-4deg)', opacity: 0 }, near = { transform: 'translate(-93%, 5.5%) rotate(-3.2deg)', opacity: 1, offset: .82 }, home = { transform: 'none', opacity: 1 };
+      card.style.zIndex = 2;
+      return [card.animate(dir > 0 ? [home, near, away] : [away, { ...near, offset: .18 }, home], { duration: 720, easing: 'cubic-bezier(.45, 0, .35, 1)', fill: 'both' })];
+    },
+    play() {
+      next.style.zIndex = 1;
+      return [next.animate({ opacity: [0, 0, 1, 1], offset: [0, .46, .46, 1] }, { duration: 1700, fill: 'both' }),
+        ...curtains.map((c, i) => c.animate({ transform: [`translateX(${i ? 101 : -101}%)`, 'none', 'none', `translateX(${i ? 101 : -101}%)`], offset: [0, .4, .54, 1], easing: ['cubic-bezier(.5, 0, .3, 1)', 'linear', 'cubic-bezier(.6, 0, .3, 1)', 'linear'] }, { duration: 1700, fill: 'both' }))];
+    },
+  };
+  // 開いたとき・テーマが替わったときの、はじまりの動き
+  const INTRO = {
+    life() { tunnel.style.left = `${-TUNNEL * 100}%`; tunnel.hidden = false; return [track.animate({ transform: ['translateX(100%)', 'none'] }, { duration: 1500, easing: 'cubic-bezier(.15, .6, .2, 1)', fill: 'both' })]; },
+    learn() { now.style.clipPath = HALF.r; return [leaf(null, now, 1, 1300), win.animate({ clipPath: ['inset(-30px -30px -30px 50%)', 'inset(-30px -30px -30px 50%)', 'inset(-30px)'] }, { duration: 1300, easing: 'cubic-bezier(.5, 0, .3, 1)', pseudoElement: '::after', fill: 'both' })]; },
+    make() { return [now.animate({ transform: ['translate(4%, -7%) rotate(3deg) scale(1.05)', 'none'], opacity: [0, 1] }, { duration: 460, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'both' })]; },
+    play() { return curtains.map((c, i) => c.animate({ transform: ['none', `translateX(${i ? 101 : -101}%)`] }, { duration: 1300, delay: 200, easing: 'cubic-bezier(.6, 0, .3, 1)', fill: 'both' })); },
+  };
+
   // 名前・説明・行き先は、いつも同時に替える
   function board() {
-    const s = at(goal), p = at(goal - 1), q = at(goal + 1);
-    $('.sign').className = 'sign ' + s.cls;
+    const s = at(goal), p = at(goal - 1), q = at(goal + 1), w = WORDS[mode];
+    sign.className = 'sign ' + s.cls; $('.ride').dataset.now = s.pic;
     $('#line').textContent = s.line; $('#eki').textContent = s.name; $('#eki').style.setProperty('--n', s.name.length); $('#msg').textContent = s.what; $('#open').href = s.url;
     stops.forEach((x) => { x.li.classList.toggle('here', x === s); });
     $('#prev span').textContent = p.name; $('#next span').textContent = q.name;
-    $('#prev').setAttribute('aria-label', `前の駅 ${p.name}`); $('#next').setAttribute('aria-label', `次の駅 ${q.name}`);
+    $('#prev').setAttribute('aria-label', `前の${w[0]} ${p.name}`); $('#next').setAttribute('aria-label', `次の${w[0]} ${q.name}`);
     $('#state').textContent = 'まもなく'; now.classList.remove('on');
   }
-  const rest = () => { anim?.cancel(); anim = null; tunnel.hidden = true; };
-  // 着いた絵を窓の位置に置き直す
-  function swap() { [now, next] = [next, now]; now.style.left = 0; now.hidden = false; next.hidden = true; rest(); }
-  function run(from, to, ms, easing, done) {
-    land = done; anim = track.animate({ transform: [from, to] }, { duration: ms, easing, fill: 'forwards' });
-    anim.onfinish = () => { done(); stop(); };
+  // 着いた絵を手前に置き直す
+  function rest() { $('.leaf')?.remove(); tunnel.hidden = true; for (const s of [now, next]) s.style.cssText = ''; }
+  function swap() { [now, next] = [next, now]; now.hidden = false; next.hidden = true; rest(); }
+  function run(acts, done) {
+    const mine = land = () => { land = null; acts.forEach((a) => a.cancel()); done(); };
+    Promise.all(acts.map((a) => a.finished)).then(() => { if (land === mine) { mine(); stop(); } }, () => {});
   }
   function stop() {
-    $('#state').textContent = '停車中'; now.classList.add('on');
+    $('#state').textContent = WORDS[mode][2]; now.classList.add('on'); sign.classList.add('on');
     for (const i of [goal + 1, goal - 1]) { const img = new Image(); img.fetchPriority = 'low'; img.sizes = now.firstElementChild.sizes; load(img, i); }
-    clearTimeout(timer); if (auto) timer = setTimeout(() => go(goal + 1), 8000);
+    arm();
   }
+  const calm = () => still.matches || !seen; // 動かさずに替える
   async function go(to) {
     const my = ++turn, dir = to < goal ? -1 : 1;
-    clearTimeout(timer); if (anim) land();
-    goal = to; board(); await ready(next, goal); if (my !== turn) return;
-    if (still.matches) { swap(); return stop(); }
-    const far = dir * (1 + TUNNEL) * 100;
-    tunnel.style.left = `${dir > 0 ? 100 : -TUNNEL * 100}%`; next.style.left = `${far}%`; next.hidden = tunnel.hidden = false;
-    track.style.transform = ''; run('none', `translateX(${-far}%)`, 2300, 'cubic-bezier(.65, 0, .2, 1)', swap);
+    clearTimeout(timer); land?.(); win.classList.remove('wait'); goal = to;
+    if (at(goal).cls !== mode) { // 分類をまたぐ：いまのテーマを消してから、次のテーマで始める
+      const out = calm() ? [] : [win, sign].map((e) => e.animate({ opacity: 0 }, { duration: 180, fill: 'forwards' }));
+      await Promise.all(out.map((a) => a.finished));
+      if (my === turn) { dress(at(goal).cls); start(); if (!calm()) sign.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'] }, { duration: 320, easing: 'ease-out' }); }
+      return out.forEach((a) => a.cancel());
+    }
+    board(); await ready(next, goal); if (my !== turn) return;
+    next.hidden = false;
+    if (calm()) { swap(); return stop(); }
+    run(MOVE[mode](dir), swap);
   }
-  const btn = $('.auto');
-  const setAuto = (v) => { auto = v; btn.setAttribute('aria-pressed', v); clearTimeout(timer); if (v) go(goal + 1); };
-  btn.onclick = () => setAuto(!auto);
+  // いまの絵を、はじまりの動きで見せる
+  function start() {
+    const my = ++turn; clearTimeout(timer); land?.(); win.classList.add('wait'); board();
+    ready(now, goal).then(() => {
+      if (my !== turn) return; // もう次が選ばれている
+      win.classList.remove('wait'); if (calm()) return stop();
+      run(INTRO[mode](), rest);
+    });
+  }
+  const tint = () => { for (const t of all('[name="theme-color"]')) t.content = getComputedStyle(root).getPropertyValue('--bg'); };
+  root.addEventListener('transitionend', (e) => { if (e.propertyName === '--bg') tint(); });
+  function dress(m) {
+    root.dataset.mode = mode = m; $('#open').textContent = WORDS[m][1];
+    for (const a of all('.lines a')) a.classList.contains(m) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    tint();
+  }
+
+  // 自動で進む。いちばん上では全部を順番に、下へスクロールしたあとは、読んでいる分類の中だけを順番に
+  function arm() {
+    clearTimeout(timer); if (!auto || !seen || document.hidden) return;
+    timer = setTimeout(() => {
+      if (sign.matches(':has(:focus-visible)') || (mouse.matches && sign.matches(':hover'))) return arm(); // 押そうとしているあいだは待つ
+      let i = goal + 1; if (spot !== 'life') while (at(i).cls !== spot) i++;
+      go(i);
+    }, 5000);
+  }
+  const setAuto = (v) => { auto = v; btn.setAttribute('aria-pressed', v); $('.board').ariaLive = v ? 'off' : 'polite'; };
+  btn.onclick = () => { setAuto(!auto); auto ? go(goal + 1) : clearTimeout(timer); };
+  document.addEventListener('visibilitychange', arm);
+  new IntersectionObserver(([e]) => { if (seen !== e.isIntersecting) { seen = e.isIntersecting; arm(); } }).observe(win);
+
+  // 一覧をスクロールすると、読んでいる分類のテーマになる。見ている高さは、頁の上では画面の上端、下では画面の下端（どの分類にも必ず届く）
+  const secs = all('section'); let spot = 'life', wait = 0, mute = 0;
+  const reading = () => { const y = innerHeight * scrollY / (root.scrollHeight - innerHeight); return secs.findLast((s) => s.getBoundingClientRect().top <= y)?.className ?? 'life'; };
+  addEventListener('scroll', () => {
+    wait ||= setTimeout(() => {
+      wait = 0; if (mute) return; const s = reading(); if (s === spot) return;
+      spot = s; if (at(goal).cls !== s) go(first(s));
+    }, 150);
+  }, { passive: true });
+  // 分類を名指しで選んだときは、そのあとの頁の移動で選び直さない
+  const pick = (cls) => { spot = cls; clearTimeout(mute); mute = setTimeout(() => { mute = 0; }, 500); };
+  for (const a of all('.lines a')) a.addEventListener('click', () => { const cls = a.hash.slice(1); pick(cls); if (at(goal).cls !== cls) go(first(cls)); });
+
   $('#next').onclick = () => go(goal + 1); $('#prev').onclick = () => go(goal - 1);
   let x0 = null;
-  $('.window').addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  win.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
   addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(goal + (e.clientX < x0 ? 1 : -1)); x0 = null; });
-  document.addEventListener('visibilitychange', () => { if (auto) document.hidden ? clearTimeout(timer) : go(goal + 1); });
   for (const el of [btn, $('#prev'), $('#next')]) el.hidden = false;
   if (still.matches) btn.hidden = true;
-  // 作品から戻ってきたら、降りた駅から
-  goal = Math.max(0, stops.findIndex((s) => s.pic === sessionStorage.getItem('eki')));
-  $('#open').addEventListener('click', () => sessionStorage.setItem('eki', at(goal).pic));
-  // はじめは、トンネルを出て駅に着くところから
-  board();
-  if (!still.matches) { tunnel.style.left = `${-TUNNEL * 100}%`; tunnel.hidden = false; track.style.transform = 'translateX(100%)'; }
-  ready(now, goal).then(() => {
-    track.style.transform = ''; if (turn) return; // もう次の駅が選ばれている
-    if (still.matches) return stop();
-    run('translateX(100%)', 'none', 1500, 'cubic-bezier(.15, .6, .2, 1)', rest);
-  });
+  setAuto(auto);
+  // 作品から戻ってきたら、開いた絵から。#learn などで開いたら、その分類から
+  const back = sessionStorage.getItem('eki')?.split('/')[1]; sessionStorage.removeItem('eki');
+  goal = Math.max(0, back ? stops.findIndex((s) => s.pic === back) : first(location.hash.slice(1)));
+  $('#open').addEventListener('click', () => sessionStorage.setItem('eki', `${at(goal).cls}/${at(goal).pic}`));
+  if (goal) pick(at(goal).cls);
+  dress(at(goal).cls); start();
 })();
 </script>
 </body>
