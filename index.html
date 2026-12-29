@@ -104,6 +104,8 @@
   }
   .name { display: block; font-weight: 600; line-height: 1.5; }
   .what { display: block; color: var(--sub); font-size: .9375rem; line-height: 1.55; }
+  /* 自動で足した行の説明は、読点の無い長い文もある。語の途中で折らない（使えないブラウザでは今までどおり） */
+  [data-auto] .what { word-break: auto-phrase; }
   :focus-visible { outline: 3px solid var(--c, var(--s, #1d6aa8)); outline-offset: 2px; }
   footer { margin-top: 2.5rem; padding-top: .75rem; border-top: 1px solid var(--line); color: var(--sub); font-size: .9375rem; }
   footer nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
