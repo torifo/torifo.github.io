@@ -1,0 +1,41 @@
+name: Update list
+
+# 公開したのに一覧に無い作品を足す。手で書いた行には触らない（scripts/update_list.py）
+on:
+  schedule:
+    # 毎日 11:41 と 23:41（JST）。GitHub は混むと予約を捨てるので 2 回にする。足すものが無い回は何もしない
+    - cron: '41 2,14 * * *'
+  workflow_dispatch:
+  push:
+    # 決まりを直したときに流す。main 以外では、流して結果を見せるだけで書き込まない
+    paths: [scripts/update_list.py, .github/workflows/list.yml]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: list-${{ github.ref }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Update the list
+        shell: bash   # pipefail を付ける（tee が失敗を隠さないように）
+        run: |
+          python3 scripts/update_list.py | tee -a "$GITHUB_STEP_SUMMARY"
+          git diff --stat -- index.html
+      - name: Commit and publish when the list changed
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git diff --quiet -- index.html && { echo "足すものは無い"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(list): 公開中の作品に合わせて一覧を直す / Sync the list with the published works" -- index.html
+          git push
+          # Actions からの push では GitHub Pages が組み立て直されないので、自分で頼む
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
