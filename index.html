@@ -37,7 +37,7 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html { scroll-padding-top: 5.25rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font: 1rem/1.7 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
   .wrap { max-width: 78rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2rem) 2.5rem; }
   .skip { position: absolute; left: 1rem; top: -4rem; z-index: 2; padding: .6rem 1rem; border-radius: 8px; background: var(--ink); color: var(--bg); } .skip:focus { top: .5rem; }
@@ -97,11 +97,12 @@
   }
 
   /* 停車駅の一覧 */
-  .lines { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: 1.5rem; }
+  /* 分類の札。一覧のどこを読んでいても押せるよう、上に残す */
+  .lines { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .75rem; padding-block: .75rem; background: var(--bg); box-shadow: 0 .5rem .5rem -.25rem var(--bg); }
   .lines a { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.875rem; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); color: inherit; font-size: .875rem; font-weight: 600; text-decoration: none; transition: background-color .15s; }
   .lines [aria-current] { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 2px var(--c); }
   .lines a::before { content: ""; width: .95rem; height: .4rem; border-radius: 99px; background: var(--c); }
-  section { margin-top: 1.5rem; scroll-margin-top: .5rem; }
+  section { margin-top: 1.5rem; } .lines + section { margin-top: .5rem; }
   h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; font-size: 1.125rem; line-height: 1.5; }
   h2::before { content: ""; width: 1.75rem; height: .5rem; border-radius: 99px; background: var(--c); }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -134,17 +135,20 @@
     .wrap { padding-top: 1.25rem; }
     main { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 0 3rem; align-items: start; }
     .ride { --rest: 25.6rem; position: sticky; top: 1.25rem; }
-    .lines { margin-top: 0; }
+    .lines { margin-top: -1.25rem; padding-top: 1.25rem; }
   }
   @media (min-width: 71rem) { .ride { --rest: 21.1rem; } }
-  @media (min-width: 62rem) and (max-width: 70.99rem) { .lines { grid-template-columns: 1fr 1fr; } }
+  /* 札が細くなる幅では、印を上、名前を下に置いて 1 段に収める */
+  @media (max-width: 34rem), (min-width: 62rem) and (max-width: 70.99rem) {
+    .lines { gap: .375rem; } .lines a { flex-direction: column; gap: .125rem; font-size: clamp(.625rem, 3.2vw, .75rem); line-height: 1.3; white-space: nowrap; } .lines .life::before { margin-block: .375rem; }
+  }
   /* 幅 320px では、読点までが 1 行に入らず「、」が行の頭に来るため、ふつうの折り返しに戻す */
   @media (max-width: 21rem) { .what { word-break: normal; } }
   @media (max-width: 34rem) {
     .wrap { padding-top: .75rem; } h1 { line-height: 1.3; }
     .lead { margin: 0; font-size: clamp(.8125rem, (100vw - 2rem) / 24.7, 1rem); line-height: 1.5; } .window { margin-top: .5rem; } .sign { margin-top: .6rem; } .board { padding-bottom: .5rem; } .exit { padding-top: .15rem; }
     .board .msg { min-height: 3.4em; }
-    .open { min-width: 100%; } .lines { grid-template-columns: 1fr 1fr; }
+    .open { min-width: 100%; }
   }
 
   /* ここから、分類ごとのテーマ。頁の色と左の絵まわりは :root[data-mode]、一覧の見た目は分類ごとに決めておく（替わっても行が動かない） */
@@ -474,17 +478,21 @@
   document.addEventListener('visibilitychange', arm);
   new IntersectionObserver(([e]) => { if (seen !== e.isIntersecting) { seen = e.isIntersecting; arm(); } }).observe(win);
 
-  // 一覧をスクロールすると、読んでいる分類のテーマになる。見ている高さは、頁の上では画面の上端、下では画面の下端（どの分類にも必ず届く）
-  const secs = all('section'); let spot = 'life', wait = 0, mute = 0;
-  const reading = () => { const y = innerHeight * scrollY / (root.scrollHeight - innerHeight); return secs.findLast((s) => s.getBoundingClientRect().top <= y)?.className ?? 'life'; };
+  // 一覧をスクロールすると、読んでいる分類のテーマになる。画面の上のほうにかかっている分類を、読んでいるものとする。いちばん下まで来たら最後の分類
+  const secs = all('section'); let spot = 'life', wait = 0, held = -1; // held は、札などで分類を選んだときの頁の位置
+  const reading = () => {
+    if (scrollY >= root.scrollHeight - innerHeight - 2) return secs.at(-1).className;
+    const y = Math.min(innerHeight * .35, 320); return secs.findLast((s) => s.getBoundingClientRect().top <= y)?.className ?? 'life';
+  };
   addEventListener('scroll', () => {
     wait ||= setTimeout(() => {
-      wait = 0; if (mute) return; const s = reading(); if (s === spot) return;
+      wait = 0; if (held >= 0) { if (Math.abs(scrollY - held) < innerHeight / 4) return; held = -1; }
+      const s = reading(); if (s === spot) return;
       spot = s; if (at(goal).cls !== s) go(first(s));
     }, 150);
   }, { passive: true });
-  // 分類を名指しで選んだときは、そのあとの頁の移動で選び直さない
-  const pick = (cls) => { spot = cls; clearTimeout(mute); mute = setTimeout(() => { mute = 0; }, 500); };
+  // 分類を名指しで選んだら、はっきり動かすまでそのテーマのままにする（すぐそばの分類へ、少しの動きで替わらない）
+  const pick = (cls) => { spot = cls; requestAnimationFrame(() => requestAnimationFrame(() => { held = scrollY; })); };
   for (const a of all('.lines a')) a.addEventListener('click', () => { const cls = a.hash.slice(1); pick(cls); if (at(goal).cls !== cls) go(first(cls)); });
 
   $('#next').onclick = () => go(goal + 1); $('#prev').onclick = () => go(goal - 1);
