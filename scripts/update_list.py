@@ -76,6 +76,7 @@ def describe(readme, repo):
     about = re.sub(r'^\S.{0,30}?\s[—–]\s', '', repo['description'] or '')   # 「作品名 — 説明」の作品名
     body = lines[lines.index('# ' + title) + 1:] if '# ' + title in lines else lines
     para = next((l for l in body if JA.search(l) and not re.match(r'[<#|>!\[-]', l)), '')
+    name = re.sub(rf'\s*[(（]{re.escape(repo["name"])}[)）]$', '', name)   # 「作品名(リポジトリ名)」のかっこ
     texts = [rest if '/' not in sep else '', about, para]
     what = next((t for t in texts if JA.search(t)), about)
     return name.strip(), first_sentence(what)
@@ -91,7 +92,8 @@ def main():
     listed = {key(u) for u in re.findall(r'href="(https?://[^"]+)"', page)}
     for r in repos():
         url = r['homepage'] or ''
-        if not url.startswith('https://') or key(url) in listed or SKIP & set(r['topics']):
+        # 「〜.github.io」は作品ではなく、作品への入口のページ
+        if not url.startswith('https://') or key(url) in listed or SKIP & set(r['topics']) or r['name'].endswith('.github.io'):
             continue
         readme = readme_of(r)
         if re.search(r'🚧|開発中', '\n'.join(readme.splitlines()[:12])):
