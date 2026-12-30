@@ -23,6 +23,7 @@
 <!-- 検索結果に出るサイト名 -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "torifo", "url": "https://torifo.github.io/"}</script>
 <script>
+  document.documentElement.classList.add('js');
   // 作品から戻ってきたとき（eki）と、#learn などで開いたときは、描く前にそのテーマを当てる
   try { const m = (sessionStorage.getItem('eki') || location.hash.slice(1)).split('/')[0]; if (/^(learn|make|play)$/.test(m)) document.documentElement.dataset.mode = m; } catch {}
 </script>
@@ -106,7 +107,7 @@
   .lines [aria-current] { background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 2px var(--c); }
   .lines a::before { content: ""; width: .95rem; height: .4rem; border-radius: 99px; background: var(--c); }
   section { margin-top: 1.5rem; } .lines + section { margin-top: .5rem; }
-  h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; font-size: 1.125rem; line-height: 1.5; }
+  h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .25rem; font-size: 1.125rem; line-height: 1.5; min-height: 30px; }
   h2::before { content: ""; width: 1.75rem; height: .5rem; border-radius: 99px; background: var(--c); }
   ul { list-style: none; margin: 0; padding: 0; }
   li { position: relative; }
@@ -131,14 +132,20 @@
   footer a { display: inline-flex; align-items: center; min-height: 2.875rem; color: inherit; text-underline-offset: .25em; }
   footer p { margin: .25rem 0 0; }
 
-  @media (min-width: 34.01rem) {
-    .ride { --rest: 22.5rem; } .window { width: min(100%, max(20rem, (100svh - var(--rest)) * 1.553)); margin-inline: auto; }
+  /* 一覧は、いま左（スマホでは上）に出ている分類だけを出す。絵・名前・一覧が、いつもまとめて替わる */
+  .js[data-mode="life"] section:not(.life), .js[data-mode="learn"] section:not(.learn), .js[data-mode="make"] section:not(.make), .js[data-mode="play"] section:not(.play) { display: none; }
+  main { min-height: 100svh; overflow-anchor: none; }
+  /* 1 列の画面（スマホなど）：札を絵の上に置く */
+  @media (max-width: 61.99rem) {
+    main { --rest: 27.75rem; display: flex; flex-direction: column; } .ride, .list { display: contents; }
+    .lines { order: 1; margin-top: 0; box-shadow: none; } .window { order: 2; width: min(100%, max(12rem, (100svh - var(--rest)) * 1.553)); margin-inline: auto; } .sign { order: 3; } section { order: 4; } .lines + section { margin-top: 1.5rem; }
   }
+  @media (min-width: 34.01rem) and (max-width: 61.99rem) { main { --rest: 23.75rem; } }
   @media (min-width: 62rem) {
     .wrap { padding-top: 1.25rem; }
     main { display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); gap: 0 3rem; align-items: start; }
-    .ride { --rest: 25.6rem; position: sticky; top: 1.25rem; }
-    .lines { margin-top: -1.25rem; padding-top: 1.25rem; }
+    .ride { --rest: 25.6rem; position: sticky; top: 1.25rem; } .window { width: min(100%, max(20rem, (100svh - var(--rest)) * 1.553)); margin-inline: auto; }
+    .lines { margin-top: -1.25rem; padding-top: 1.25rem; } .js section { margin-top: .5rem; }
   }
   @media (min-width: 71rem) { .ride { --rest: 21.1rem; } }
   /* 札が細くなる幅では、印を上、名前を下に置いて 1 段に収める */
@@ -149,7 +156,7 @@
   @media (max-width: 21rem) { .what { word-break: normal; } }
   @media (max-width: 34rem) {
     .wrap { padding-top: .75rem; } h1 { line-height: 1.3; }
-    .lead { margin: 0; font-size: clamp(.8125rem, (100vw - 2rem) / 24.7, 1rem); line-height: 1.5; } .window { margin-top: .5rem; } .sign { margin-top: .6rem; } .board { padding-bottom: .5rem; } .exit { padding-top: .15rem; }
+    .lead { margin: 0; font-size: clamp(.8125rem, (100vw - 2rem) / 24.7, 1rem); line-height: 1.5; } .sign { margin-top: .6rem; } .board { padding-bottom: .5rem; } .exit { padding-top: .15rem; }
     .board .msg { min-height: 3.4em; }
     .open { min-width: 100%; }
   }
@@ -339,10 +346,10 @@
 </div>
 <script>
 // 左の絵は、一覧で data-pic の付いた行を順に見せる。順番・名前・説明・行き先は、その行から読む。絵は img/<data-pic>-800.avif と -1536.avif
-// テーマは分類（section の class）で決まる。自動で進むときと、一覧をスクロールしたときに替わる
+// テーマは分類（section の class）で決まり、一覧もその分類だけを出す（出し分けは CSS の data-mode）
 (() => {
   const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)], root = document.documentElement;
-  const still = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover)'), narrow = matchMedia('(max-width: 61.99rem)'); // narrow は、1 列の画面
   const stops = all('[data-pic]').map((li) => {
     const sec = li.closest('section');
     return { li, pic: li.dataset.pic, url: li.querySelector('a').href, name: li.querySelector('.name').textContent, what: li.querySelector('.what').textContent, cls: sec.className, line: sec.querySelector('h2').textContent };
@@ -357,7 +364,7 @@
   };
   const win = $('.window'), track = $('.track'), tunnel = $('.tunnel'), sign = $('.sign'), curtains = all('.curtain'), btn = $('.auto');
   let [now, next] = all('.scene'), mode = root.dataset.mode;
-  let goal = 0, turn = 0, land = null, timer = 0, auto = !still.matches, seen = true; // land は、動いている途中のものをすぐ着かせる。seen は、絵が画面に入っているか
+  let goal = 0, turn = 0, land = null, timer = 0, auto = !still.matches, seen = true, spot = ''; // spot は、選んだ分類（まだ選んでいなければ空）。land は、動いている途中のものをすぐ着かせる。seen は、名前と「開く」の札が画面に入っているか
 
   const load = (img, i) => { const { pic } = at(i); img.srcset = `img/${pic}-800.avif 800w, img/${pic}-1536.avif 1536w`; img.src = `img/${pic}-800.avif`; };
   // 絵の用意ができるまで待つ。回線が遅いときは 1.5 秒で動き出す
@@ -434,19 +441,18 @@
     for (const i of [goal + 1, goal - 1]) { const img = new Image(); img.fetchPriority = 'low'; img.sizes = now.firstElementChild.sizes; load(img, i); }
     arm();
   }
-  const calm = () => still.matches || !seen; // 動かさずに替える
   async function go(to) {
     const my = ++turn, dir = to < goal ? -1 : 1;
     clearTimeout(timer); land?.(); win.classList.remove('wait'); goal = to;
     if (at(goal).cls !== mode) { // 分類をまたぐ：いまのテーマを消してから、次のテーマで始める
-      const out = calm() ? [] : [win, sign].map((e) => e.animate({ opacity: 0 }, { duration: 180, fill: 'forwards' }));
+      const list = () => $(`section.${mode}`), out = still.matches ? [] : [win, sign, list()].map((e) => e.animate({ opacity: 0 }, { duration: 180, fill: 'forwards' }));
       await Promise.all(out.map((a) => a.finished));
-      if (my === turn) { dress(at(goal).cls); start(); if (!calm()) sign.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'] }, { duration: 320, easing: 'ease-out' }); }
+      if (my === turn) { dress(at(goal).cls); home(); start(); if (!still.matches) for (const e of [sign, list()]) e.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'] }, { duration: 320, easing: 'ease-out' }); }
       return out.forEach((a) => a.cancel());
     }
     board(); await ready(next, goal); if (my !== turn) return;
     next.hidden = false;
-    if (calm()) { swap(); return stop(); }
+    if (still.matches) { swap(); return stop(); }
     run(MOVE[mode](dir), swap);
   }
   // いまの絵を、はじまりの動きで見せる
@@ -454,61 +460,59 @@
     const my = ++turn; clearTimeout(timer); land?.(); win.classList.add('wait'); board();
     ready(now, goal).then(() => {
       if (my !== turn) return; // もう次が選ばれている
-      win.classList.remove('wait'); if (calm()) return stop();
+      win.classList.remove('wait'); if (still.matches) return stop();
       run(INTRO[mode](), rest);
     });
   }
   const tint = () => { for (const t of all('[name="theme-color"]')) t.content = getComputedStyle(root).getPropertyValue('--bg'); };
   root.addEventListener('transitionend', (e) => { if (e.propertyName === '--bg') tint(); });
   function dress(m) {
+    $('.skip').hash = m; if (location.hash) history.replaceState(null, '', '#' + m);
     root.dataset.mode = mode = m; $('#open').textContent = WORDS[m][1];
     for (const a of all('.lines a')) a.classList.contains(m) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
     tint();
   }
 
-  // 自動で進む。いちばん上では全部を順番に、下へスクロールしたあとは、読んでいる分類の中だけを順番に
+  // 自動で進む。分類を選んだあとと、一覧を読んでいるあいだは、その分類の中だけをめぐる。触らなければ全部を順番に
+  function onward() {
+    const cls = spot || (scrollY > 80 || $('.list').matches(mouse.matches ? ':hover, :has(:focus-visible)' : ':has(:focus-visible)') ? mode : '');
+    let i = goal + 1; if (cls) while (at(i).cls !== cls) i++;
+    go(i);
+  }
   function arm() {
     clearTimeout(timer); if (!auto || !seen || document.hidden) return;
-    timer = setTimeout(() => {
-      if (sign.matches(':has(:focus-visible)') || (mouse.matches && sign.matches(':hover'))) return arm(); // 押そうとしているあいだは待つ
-      let i = goal + 1; if (spot !== 'life') while (at(i).cls !== spot) i++;
-      go(i);
-    }, 5000);
+    timer = setTimeout(() => sign.matches(':has(:focus-visible)') || (mouse.matches && sign.matches(':hover')) ? arm() : onward(), 5000); // 押そうとしているあいだは待つ
   }
   const setAuto = (v) => { auto = v; btn.setAttribute('aria-pressed', v); $('.board').ariaLive = v ? 'off' : 'polite'; };
-  btn.onclick = () => { setAuto(!auto); auto ? go(goal + 1) : clearTimeout(timer); };
+  btn.onclick = () => { setAuto(!auto); auto ? onward() : clearTimeout(timer); };
   document.addEventListener('visibilitychange', arm);
-  new IntersectionObserver(([e]) => { if (seen !== e.isIntersecting) { seen = e.isIntersecting; arm(); } }).observe(win);
+  // 一覧を読んでいて札が見えないあいだは、勝手に進めない
+  new IntersectionObserver(([e]) => { seen = e.intersectionRatio >= .8; arm(); }, { threshold: .8 }).observe(sign);
 
-  // 一覧をスクロールすると、読んでいる分類のテーマになる。画面の上のほうにかかっている分類を、読んでいるものとする。いちばん下まで来たら最後の分類
-  const secs = all('section'); let spot = 'life', wait = 0, held = -1; // held は、札などで分類を選んだときの頁の位置
-  const reading = () => {
-    if (scrollY >= root.scrollHeight - innerHeight - 2) return secs.at(-1).className;
-    const y = Math.min(innerHeight * .35, 320); return secs.findLast((s) => s.getBoundingClientRect().top <= y)?.className ?? 'life';
-  };
-  addEventListener('scroll', () => {
-    wait ||= setTimeout(() => {
-      wait = 0; if (held >= 0) { if (Math.abs(scrollY - held) < innerHeight / 4) return; held = -1; }
-      const s = reading(); if (s === spot) return;
-      spot = s; if (at(goal).cls !== s) go(first(s));
-    }, 150);
-  }, { passive: true });
-  // 分類を名指しで選んだら、はっきり動かすまでそのテーマのままにする（すぐそばの分類へ、少しの動きで替わらない）
-  const pick = (cls) => { spot = cls; requestAnimationFrame(() => requestAnimationFrame(() => { held = scrollY; })); };
-  for (const a of all('.lines a')) a.addEventListener('click', () => { const cls = a.hash.slice(1); pick(cls); if (at(goal).cls !== cls) go(first(cls)); });
+  addEventListener('scroll', arm, { passive: true });
 
-  $('#next').onclick = () => go(goal + 1); $('#prev').onclick = () => go(goal - 1);
+  // 下まで読んでいたら、札が画面の上に着く所まで戻す（2 列の画面では、頁のいちばん上）。替わった絵と、新しい一覧の頭が見える
+  function home() { const lead = $('.lead'), y = narrow.matches ? lead.getBoundingClientRect().bottom + parseFloat(getComputedStyle(lead).marginBottom) + scrollY : 0; if (scrollY > y) scrollTo(0, y); }
+  for (const a of all('.lines a')) a.addEventListener('click', (e) => {
+    e.preventDefault(); spot = a.hash.slice(1); history.replaceState(null, '', a.hash); home();
+    if (at(goal).cls !== spot) go(first(spot));
+  });
+
+  // 選んだ分類の外へ手で進んだら、そこからは進んだ先の分類をめぐる
+  const step = (d) => { go(goal + d); if (spot) spot = at(goal).cls; };
+  $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1);
   let x0 = null;
   win.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-  addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(goal + (e.clientX < x0 ? 1 : -1)); x0 = null; });
+  addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) step(e.clientX < x0 ? 1 : -1); x0 = null; });
   for (const el of [btn, $('#prev'), $('#next')]) el.hidden = false;
   if (still.matches) btn.hidden = true;
   setAuto(auto);
   // 作品から戻ってきたら、開いた絵から。#learn などで開いたら、その分類から
   const back = sessionStorage.getItem('eki')?.split('/')[1]; sessionStorage.removeItem('eki');
   goal = Math.max(0, back ? stops.findIndex((s) => s.pic === back) : first(location.hash.slice(1)));
-  $('#open').addEventListener('click', () => sessionStorage.setItem('eki', `${at(goal).cls}/${at(goal).pic}`));
-  if (goal) pick(at(goal).cls);
+  for (const a of all('#open, li a')) a.addEventListener('click', () => sessionStorage.setItem('eki', `${at(goal).cls}/${at(goal).pic}`));
+  if (back || location.hash) spot = at(goal).cls;
+  if (location.hash) addEventListener('load', () => requestAnimationFrame(() => scrollTo(0, 0))); // 一覧の見出しまで飛ばず、絵から見せる
   dress(at(goal).cls); start();
 })();
 </script>
