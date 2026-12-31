@@ -58,6 +58,8 @@ HTML 1 枚と、`img/` の絵。絵は画像生成で描き、幅 800・1536 の
 
 テーマの名前は、分類の名前（`<section>` の class：`life`・`learn`・`make`・`play`）と同じ。頁の色と絵の枠は CSS の `:root[data-mode="名前"]`、一覧の見た目は CSS の `.名前` で決める。画面の言葉は JavaScript の `WORDS`、次の絵へ替わる動きは `MOVE`、はじまりの動きは `INTRO` にある。絵と札の高さは、4 つのテーマでそろえる（ずれると、スマホでテーマが替わるたびに一覧が上下に動く）。
 
+`sitemap.xml` は、Google に渡す作品の URL の一覧。`update_list.py` が一覧から作るので、手では直さない。`torifo.github.io` と `riumu.net` の作品が載る。
+
 `<meta name="google-site-verification">` は、Google Search Console で `torifo.github.io` の所有権の確認に使うタグ。消すと確認が外れる。独自ドメインは付けない（`torifo.github.io/…` で公開している作品の URL が全部変わるため）。
 
 ## 手元で動かす

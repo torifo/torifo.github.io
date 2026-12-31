@@ -5,10 +5,12 @@
 
 毎日 .github/workflows/list.yml が流す。
 足した行には data-auto が付き、流すたびに GitHub の今の内容で作り直す。data-auto の無い行（手で書いた行）には触らない。
+一覧の URL から、Google に渡すサイトマップ（sitemap.xml）も作り直す。
 """
 import html, json, pathlib, re, subprocess
 
 PAGE = pathlib.Path(__file__).resolve().parents[1] / 'index.html'
+SITEMAP = PAGE.with_name('sitemap.xml')
 OWNERS = ['torifo', 'torifonium']
 
 # このトピックが付いたものは載せない。デザインと動きの習作は design showroom に、自分の紹介ページは下のリンクにまとまっている
@@ -87,6 +89,14 @@ def row(url, name, what):
     return f'\n      <li data-auto><a href="{html.escape(url)}"><span class="name">{html.escape(name, quote=False)}</span><span class="what">{text}</span></a></li>'
 
 
+def sitemap(page):
+    """一覧のうち、Search Console で持ち主を確認する 2 つのドメインの作品だけを載せる（確認していないサイトの URL は、Google が受け取らない）"""
+    links = (html.unescape(u).split('#')[0] for u in re.findall(r'<a [^>]*href="(https://[^"]+)"', page))
+    urls = dict.fromkeys(['https://torifo.github.io/', *(u for u in links if re.match(r'https://(torifo\.github\.io|([\w-]+\.)*riumu\.net)/', u))])
+    rows = ''.join(f'  <url><loc>{html.escape(u)}</loc></url>\n' for u in urls)
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
+
+
 def main():
     page = AUTO.sub('', PAGE.read_text(encoding='utf-8'))
     listed = {key(u) for u in re.findall(r'href="(https?://[^"]+)"', page)}
@@ -105,6 +115,7 @@ def main():
         listed.add(key(url))
         print(f'足した: {line} | {name} | {what} | {url}')
     PAGE.write_text(page, encoding='utf-8')
+    SITEMAP.write_text(sitemap(page), encoding='utf-8')
 
 
 if __name__ == '__main__':

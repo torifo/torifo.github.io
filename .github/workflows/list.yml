@@ -28,14 +28,14 @@ jobs:
         shell: bash   # pipefail を付ける（tee が失敗を隠さないように）
         run: |
           python3 scripts/update_list.py | tee -a "$GITHUB_STEP_SUMMARY"
-          git diff --stat -- index.html
+          git diff --stat -- index.html sitemap.xml
       - name: Commit and publish when the list changed
         if: github.ref == 'refs/heads/main'
         run: |
-          git diff --quiet -- index.html && { echo "足すものは無い"; exit 0; }
+          git diff --quiet -- index.html sitemap.xml && { echo "足すものは無い"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(list): 公開中の作品に合わせて一覧を直す / Sync the list with the published works" -- index.html
+          git commit -m "chore(list): 公開中の作品に合わせて一覧を直す / Sync the list with the published works" -- index.html sitemap.xml
           git push
           # Actions からの push では GitHub Pages が組み立て直されないので、自分で頼む
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
